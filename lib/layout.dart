@@ -1,25 +1,31 @@
 import 'package:equatable/equatable.dart';
+import 'package:keychorder/null_juggling.dart';
 
+import 'better_try.dart';
 import 'classification.dart';
 import 'package:collection/collection.dart';
 
 abstract class Layout {
   const Layout();
   String get name;
-  String characterFor(Keycode k) => switch(k.value){
-    int value => addendum.firstWhereOrNull((a) => a.$1 == value)?.$2
-      ?? conversion260.elementAtOrNull(value-260)
-      ?? conversion301.elementAtOrNull(value-301)
-      ?? "" ,
-    null => ""
+  Character characterFor(Keycode k) => switch(k.value){
+    int value => tryRunning(
+            () =>
+            (
+                addendum.firstWhereOrNull((a) => a.$1 == value)?.let((x) => Character(value: x.$1, char: x.$2))
+            ?? conversion260.elementAtOrNull(value-260)?.let((c) => Character(value: k.value, char: c))
+            ?? conversion301.elementAtOrNull(value-301)?.let((c) => Character(value: k.value, char: c))
+            )  ?? UnmappedCharacter(value: value, char: "") ,
+        orElse: () => UnmappedCharacter(value: value, char: "")),
+    null => UnmappedCharacter(value: null, char: ""),
   };
 
-  Keycode keycodeFor(String s) =>
-      switch(addendum.firstWhereOrNull((a) => a.$2 == s)?.$1
-          ?? conversion260.indexWhereOrNull((c) => c == s)
-          ?? conversion301.indexWhereOrNull((c) => c == s)
+  Keycode keycodeFor(Character s) =>
+      switch(addendum.firstWhereOrNull((a) => a.$2 == s.char)?.$1
+          ?? conversion260.indexWhereOrNull((c) => c == s.char)?.let((i) => i+260)
+          ?? conversion301.indexWhereOrNull((c) => c == s.char)?.let((i) => i+301)
       ){
-        null => InvalidKeycode(invalidChar: s),
+        null => InvalidKeycode(invalidChar: s.char),
         int i => Keycode(value: i)
       };
 

@@ -8,6 +8,7 @@ sealed class Classification {
 
   factory Classification.parse(int char) =>
       switch(char){
+        0 => ZERO(),
         int char when char < 32 => Ignored(value: char),
         int char when char >= 32 && char < 256 => Character(value: char, char: char.asChar),
         129 || 141 || 143 || 144 || 525 || 526 || 527 => Ignored(value: char),
@@ -22,13 +23,16 @@ sealed class Classification {
       };
 }
 class ZERO extends Classification {
-  ZERO({required super.value});
+  ZERO():super(value: 0);
 }
 class Character extends Classification {
   final String char;
   Character({required this.char, required super.value});
   @override
   String toString() => "$runtimeType $value";
+}
+class UnmappedCharacter extends Character {
+  UnmappedCharacter({required super.char, required super.value});
 
 }
 class Keycode extends Classification {

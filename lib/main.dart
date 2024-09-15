@@ -1,9 +1,10 @@
-import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
 
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:keychorder/io.dart';
 import 'package:keychorder/layout.dart';
 
 import 'classification.dart';
@@ -42,7 +43,7 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  List l = [];
+  List<({List<Classification> chord, List<Classification> output})> input = [];
   Layout layout = ccQwerty;
   var d = false;
   @override
@@ -50,46 +51,90 @@ class _MyHomePageState extends State<MyHomePage> {
 
     return Scaffold(
       appBar: AppBar(
-
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-
         title: Text(widget.title),
         actions: [
-          TextButton(onPressed: () async {
-            var f = await FilePicker.platform.pickFiles();
-            if(f != null){
-              var fil = File(f.files.single.path!).readAsStringSync();
-              switch(jsonDecode(fil)){
-                case {"chords": var chords} :
+          TextButton(
+            onPressed: (){
+              setState(() {
+                for(var (i,(:chord, :output)) in input.indexed) {
+                  input[i] = (output:output, chord:[...chord.map((c) => switch(c){
+                    Character c => switch(layout.keycodeFor(c)){
+                      InvalidKeycode() => c,
+                      Keycode k => k,
+                    },
+                    var other => other,
+                  })]);
+                }
+              });
+            },
+            child: const Text("chords to keycodes"),
+          ),
+          TextButton(
+            onPressed: (){
+              setState(() {
+                for(var (i,(:chord, :output)) in input.indexed) {
+                  input[i] = (output:output, chord:[...chord.map((c) => switch(c){
+                    Keycode k => switch(layout.characterFor(k)){
+                      UnmappedCharacter() => k,
+                      Character c => c,
+                    },
+                    var other => other,
+                  })]);
+                }
+              });
+              },
+            child: const Text("chords to characters"),
+          ),
+          TextButton(
+            onPressed: (){
+              setState(() {
+                for(var (i,(:chord, :output)) in input.indexed) {
+                  input[i] = (chord:chord, output:[...output.map((c) => switch(c){
+                    Character c => switch(layout.keycodeFor(c)){
+                      InvalidKeycode() => c,
+                      Keycode k => k,
+                    },
+                    var other => other,
+                  })]);
+                }
+              });
+            },
+            child: const Text("output to keycodes"),
+          ),
+          TextButton(
+            onPressed: (){
+              setState(() {
+                for(var (i,(:chord, :output)) in input.indexed) {
+                  input[i] = (chord:chord, output:[...output.map((c) => switch(c){
+                    Keycode k => switch(layout.characterFor(k)){
+                      UnmappedCharacter() => k,
+                      Character c => c,
+                    },
+                    var other => other,
+                  })]);
+                }
+              });
+            },
+            child: const Text("output to characters"),
+          ),
+          IconButton(
+            icon: const Icon(Icons.upload),
+            onPressed: () async {
+              var f = await FilePicker.platform.pickFiles();
+              if(f != null){
+                var file = File(f.files.single.path!).readAsStringSync();
+                var parsed = loadSavefile(file);
+                if(parsed != null) {
                   setState(() {
-                    l = chords;
+                    input = parsed;
                   });
+                }
               }
-            }
-          }, child: const Text("Fil")),
-          IconButton(
-            tooltip: "qwerty",
-            icon: Icon(Icons.keyboard_alt_outlined),
-            selectedIcon: Icon(Icons.keyboard),
-            isSelected: layout==ccQwerty,
-            onPressed: (){
-              setState(() {
-                layout = ccQwerty;
-              });
-            },),
-          IconButton(
-            tooltip: "dvorak",
-            icon: Icon(Icons.keyboard_alt_outlined),
-            selectedIcon: Icon(Icons.keyboard),
-            isSelected: layout==dvorak,
-            onPressed: (){
-              setState(() {
-                layout = dvorak;
-              });
-            },),
+            },
+          ),
           DropdownButton(
             value: layout,
-            icon: Icon(Icons.abc),
             items: [
               for(var layout in layouts)
                 DropdownMenuItem(
@@ -100,166 +145,102 @@ class _MyHomePageState extends State<MyHomePage> {
             ],
             onChanged: (l) {
               if(l!=null) setState(() {layout = l;});
-              },
+            },
           ),
-          /*
-          IconButton(
-            tooltip: "none",
-            icon: Icon(Icons.location_disabled_outlined),
-            selectedIcon: Icon(Icons.location_disabled),
-            isSelected: conv==Conv.raw,
-            onPressed: (){
-              setState(() {
-                conv = Conv.raw;
-              });
-            },),
-
-           */
           IconButton(
             tooltip: "sev",
-            icon: Icon(Icons.save),
+            icon: const Icon(Icons.save),
             onPressed: () async {
-              /*
-
               var path = await FilePicker.platform.saveFile();
               if(path != null){
-                var elems = {
-                  "charaVersion":1,
-                  "type": "chords",
-                  "chords": <List<List<int>>>[
-                    ...l.map((cv) {
-                      var [chod, elem] = cv;
-                      return <List<int>>[
-                        [ for(int c in chod)
-                          c.asChar.toQwerty.toKeyCode
-                        ],
-                        [ for(int e in elem)
-                          e.asChar.toQwerty
-                        ]
-                      ];
-                    }).toList()
-                  ]
-                };
-                print("$elems");
-                var jsonStr = jsonEncode(elems);
-                File(path).writeAsString(jsonStr);
+                var jsonStr = saveLoadFile(input);
+                if(jsonStr!=null) {
+                  File(path).writeAsString(jsonStr);
+                }
               }
-                */
-            },),
+            },
+          ),
         ],
       ),
       body:
-            ListView.builder(
-              itemCount: l.length,
-              itemBuilder: (ctx, i ) => switch (i){
-                _ => (){
-                  var [chord, str] = l[i];
-                  d=true;
-                  return Row(
-                      children: [
-                          Row(children: [
-                            ...chord.whereType<int>().map(
-                                    (int c) => formatIn(Classification.parse(c))
-                            ),
-                          ]),
-                        /*
-                        const Icon(Icons.arrow_right_alt),
-                        ...chord.whereType<int>().map(
-                                (int c) => formatIn(c)
-                        ),
-                        const Icon(Icons.arrow_right_alt),
-                        ...chord.whereType<int>().map(
-                                (int c) => formatIn(c.toQwerty.toKeyCode)
-                        ),
-                        const Icon(Icons.arrow_right_alt),
-                        ...chord.whereType<int>().map(
-                                (int c) => formatIn(c.toQwerty.toKeyCode.fromKeyCode)
-                        ),
-                        const Icon(Icons.arrow_right_alt),
-                        ...chord.whereType<int>().map(
-                                (int c) => formatIn(c.toQwerty.toKeyCode.fromKeyCode.toDvorak)
-                        ),
-
-                         */
-                        const Icon(Icons.arrow_right_alt),
-                        ...str.map((c) => formatOut(Classification.parse(c))),
-                      ]);
-                }(),
-              }
-            ),
+      ListView.builder(
+        itemCount: input.length,
+        itemBuilder: (ctx, i ) {
+          var (:chord, :output) = input[i];
+          d=true;
+          return Row(
+              children: [
+                Row(children: [
+                  for(var (j,c) in chord.indexed)
+                    formatIn(c,
+                        charToKey: (char){
+                          setState(() {
+                            chord[j] = layout.keycodeFor(char);
+                          });
+                        },
+                        keyToChar: (key){
+                          setState(() {
+                            chord[j] = layout.characterFor(key);
+                          });
+                        }
+                    ),
+                ]),
+                const Icon(Icons.arrow_right_alt),
+                Row(children: [
+                  for(var (j,c) in output.indexed)
+                    formatOut(c,
+                        charToKey: (char){
+                          setState(() {
+                            output[j] = layout.keycodeFor(char);
+                          });
+                        },
+                        keyToChar: (key){
+                          setState(() {
+                            output[j] = layout.characterFor(key);
+                          });
+                        }
+                    ),
+                ]),
+              ]);
+        },
+      ),
     );
   }
-  Widget formatIn(Classification c) => switch(c){
+  Widget formatIn(Classification c, {
+    required FutureOr<void> Function(Character c) charToKey,
+    required FutureOr<void> Function(Keycode k) keyToChar,
+  }) => switch(c){
     Character() =>
-        Tooltip(
-          message: "${c.value}",
-          child: ActionChip(
-            label: Text(c.char,
-                style: const TextStyle(color: Colors.red)),
-            // tooltip: "$c.value",
-          ),
+        ActionChip(
+          label: Text(c.char),
+          labelStyle: const TextStyle(color: Colors.red),
+          tooltip: "${c.value}",
+          onPressed: () => charToKey(c),
         ),
+
     InvalidKeycode(:var invalidChar) =>
         Text(invalidChar, style: TextStyle(color: Colors.redAccent, backgroundColor: Colors.red.shade900)),
     Keycode k =>
         ActionChip(
-          label: Text(layout.characterFor(k)),
+          label: Text(layout.characterFor(k).char),
           labelStyle: const TextStyle(color: Colors.green),
-          tooltip: "${k.value}",
-          onPressed: (){},
-
+          tooltip: "${k.value} ",
+          onPressed: () => keyToChar(k),
         ),
     Ignored() => Text("${c.value}", style: const TextStyle(color: Colors.yellow)),
     Special() => Icon(c.icon),
-    ZERO() => Text("0"),
-    SomeChordMagic() => Icon(Icons.upcoming_sharp),
-    CharaChommand() => Icon(Icons.abc),
-    Mouse() => Icon(Icons.mouse),
+    ZERO() => Container(),//const Text("0"),
+    SomeChordMagic() => const Icon(Icons.upcoming_sharp),
+    CharaChommand() => const Icon(Icons.abc),
+    Mouse() => const Icon(Icons.mouse),
   };
-  Widget formatOut(Classification c) => formatIn(c);
+  Widget formatOut(Classification c,{
+    required FutureOr<void> Function(Character c) charToKey,
+    required FutureOr<void> Function(Keycode k) keyToChar,
+  }
+      ) => formatIn(c,charToKey: charToKey, keyToChar: keyToChar);
 }
-
-const split = 240;
 
 extension Trans on int {
-  int get toKeyCode => switch(corrected){
-    0 => 0,
-    var x when x < split => x + 163,
-    var x => x,
-  };
-  int get fromKeyCode => switch(this){
-    0 => 0,
-    var x when x >= 195 && x <= split + 163=> x - 163,
-    var x => x,
-  }.uncorrected;
-
-  int get uncorrected => switch(this){
-    193 => 246,
-    _ => this,
-  };
-  int get corrected => switch(this){
-    246 => 193,
-    _ => this,
-  };
   String get asChar => String.fromCharCode(this);
-}
-
-extension Convers on String {
-  static const qwerty = ["q","w","e","r","t","y","u","i","o","p","å","^","a","s","d","f","g","h","j","k","l","ö","ä","'","<","z","x","d","v","b","n","m",",",".","-"];
-  static const dvorak = ["å",",",".","p","y","f","g","c","r","l","/","=","a","o","e","u","i","d","h","t","n","s","-",";","ö","ä","q","j","k","x","b","m","w","v","z"];
-
-  String get toDvorak => switch(this) {
-    String s when qwerty.any((l) => l == s) => dvorak[qwerty.indexWhere((l) => l == s)],
-    // String s when s.codeUnitAt(0) == 246 => "s",
-    _ => this,
-  };
-  // String get toDvorak => switch(qwerty.indexOf(this)) {
-  //   int i when i >= 0 => dvorak[i],
-  //   _ => this
-  // };
-  String get toQwerty => switch(this) {
-     String s when dvorak.any((l) => l == s) => qwerty[dvorak.indexWhere((l) => l == s)],
-    _ => this
-  };
-
 }
