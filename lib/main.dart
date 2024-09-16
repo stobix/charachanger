@@ -5,8 +5,8 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:keychorder/layout.dart';
 import 'package:collection/collection.dart';
+import 'layout.dart';
 import 'backup_file.dart';
 import 'classification.dart';
 
@@ -21,13 +21,13 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Flutter Demo',
+      title: 'CharaChanger',
       theme: ThemeData(
 
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple, brightness: Brightness.dark),
         useMaterial3: true,
       ),
-      home: const MyHomePage(title: 'keychorder'),
+      home: const MyHomePage(title: 'CharaChanger'),
     );
   }
 }

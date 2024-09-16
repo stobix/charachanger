@@ -1,5 +1,5 @@
+import 'null_juggling.dart';
 import 'package:equatable/equatable.dart';
-import 'package:keychorder/null_juggling.dart';
 
 import 'better_try.dart';
 import 'classification.dart';
