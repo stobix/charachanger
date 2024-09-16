@@ -1,7 +1,18 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:keychorder/main.dart';
 
-sealed class Classification {
+sealed class Classification with EquatableMixin implements Comparable<Classification> {
+  get props => [value];
+  @override
+  int compareTo(Classification other) =>
+  switch((this.value, other.value)){
+    (null, null) => 0,
+    (null, _) => -1,
+    (_, null) => 1,
+    (int a,int b) => a.compareTo(b),
+  };
+
   final int? value;
 
   Classification({required this.value});

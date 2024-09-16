@@ -12,9 +12,9 @@ abstract class Layout {
     int value => tryRunning(
             () =>
             (
-                addendum.firstWhereOrNull((a) => a.$1 == value)?.let((x) => Character(value: x.$1, char: x.$2))
-            ?? conversion260.elementAtOrNull(value-260)?.let((c) => Character(value: k.value, char: c))
-            ?? conversion301.elementAtOrNull(value-301)?.let((c) => Character(value: k.value, char: c))
+                addendum.firstWhereOrNull((a) => a.$1 == value)?.let((x) => Character(value: x.$2.codeUnitAt(0), char: x.$2))
+                    ?? conversion260.elementAtOrNull(value-260)?.let((c) => Character(value: c.codeUnitAt(0), char: c))
+                    ?? conversion301.elementAtOrNull(value-301)?.let((c) => Character(value: c.codeUnitAt(0), char: c))
             )  ?? UnmappedCharacter(value: value, char: "") ,
         orElse: () => UnmappedCharacter(value: value, char: "")),
     null => UnmappedCharacter(value: null, char: ""),

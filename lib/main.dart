@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:keychorder/layout.dart';
-
+import 'package:collection/collection.dart';
 import 'backup_file.dart';
 import 'classification.dart';
 
@@ -43,10 +43,52 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
+class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
   BackupFile? file;
+  List<MapEntry<Classification, List<({List<Classification> chord, List<Classification> output})>>>?
+  chordGroups;
+  late TabController tabcontroller;
+  @override
+  void initState() {
+    super.initState();
+    tabcontroller = TabController(
+      length: 0,
+      vsync: this,
+    );
+  }
+
   Layout layout = ccQwerty;
   var d = false;
+
+  Classification byChords(({List<Classification> chord, List<Classification> output}) c) =>
+      switch(c.chord.firstWhere((c) => c is! ZERO)){
+        Keycode k => layout.characterFor(k),
+        var other => other,
+      };
+
+  Classification byOutput(({List<Classification> chord, List<Classification> output}) c) =>
+      switch(c.output.firstWhere((c) => c is! ZERO)){
+        Keycode k => layout.characterFor(k),
+        var other => other,
+      };
+
+  late var groupings = {
+    "chords":byChords,
+    "output":byOutput
+  };
+  void changeGrouping(){
+    chordGroups = file?.chordList?.groupListsBy(grouping).entries.sortedBy((e) => e.key).toList();
+    file?.chordList?.map((c) =>  byChords(c));
+        tabcontroller.dispose();
+    tabcontroller = TabController(
+      length: chordGroups?.length ?? 0,
+      vsync: this,
+    );
+  }
+
+  late Classification Function(({List<Classification> chord, List<Classification> output}) c) grouping = byChords;
+
+
   @override
   Widget build(BuildContext context) {
 
@@ -57,72 +99,7 @@ class _MyHomePageState extends State<MyHomePage> {
         actions: [
           ...?switch(file?.chordList){
             null => null,
-            List input => [
-              TextButton(
-                onPressed: (){
-                  setState(() {
-                    for(var (i,(:chord, :output)) in input.indexed) {
-                      input[i] = (output:output, chord:[...chord.map((c) => switch(c){
-                        Character c => switch(layout.keycodeFor(c)){
-                          InvalidKeycode() => c,
-                          Keycode k => k,
-                        },
-                        var other => other,
-                      })]);
-                    }
-                  });
-                },
-                child: const Text("chords to keycodes"),
-              ),
-              TextButton(
-                onPressed: (){
-                  setState(() {
-                    for(var (i,(:chord, :output)) in input.indexed) {
-                      input[i] = (output:output, chord:[...chord.map((c) => switch(c){
-                        Keycode k => switch(layout.characterFor(k)){
-                          UnmappedCharacter() => k,
-                          Character c => c,
-                        },
-                        var other => other,
-                      })]);
-                    }
-                  });
-                },
-                child: const Text("chords to characters"),
-              ),
-              TextButton(
-                onPressed: (){
-                  setState(() {
-                    for(var (i,(:chord, :output)) in input.indexed) {
-                      input[i] = (chord:chord, output:[...output.map((c) => switch(c){
-                        Character c => switch(layout.keycodeFor(c)){
-                          InvalidKeycode() => c,
-                          Keycode k => k,
-                        },
-                        var other => other,
-                      })]);
-                    }
-                  });
-                },
-                child: const Text("output to keycodes"),
-              ),
-              TextButton(
-                onPressed: (){
-                  setState(() {
-                    for(var (i,(:chord, :output)) in input.indexed) {
-                      input[i] = (chord:chord, output:[...output.map((c) => switch(c){
-                        Keycode k => switch(layout.characterFor(k)){
-                          UnmappedCharacter() => k,
-                          Character c => c,
-                        },
-                        var other => other,
-                      })]);
-                    }
-                  });
-                },
-                child: const Text("output to characters"),
-              ),
-            ]},
+            List input => conversionButtons(context, input)},
           IconButton(
             icon: const Icon(Icons.upload),
             onPressed: () async {
@@ -132,23 +109,52 @@ class _MyHomePageState extends State<MyHomePage> {
                 var parsed = BackupFile.fromStr(contents);
                   setState(() {
                     file = parsed;
+                    changeGrouping();
                   });
               }
             },
           ),
-          DropdownButton(
-            value: layout,
-            items: [
-              for(var layout in layouts)
-                DropdownMenuItem(
-                  value: layout,
-                  enabled: true,
-                  child: Text(layout.name),
-                )
-            ],
-            onChanged: (l) {
-              if(l!=null) setState(() {layout = l;});
-            },
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: DropdownButton(
+              icon: Icon(Icons.sort),
+              value: grouping,
+              items: [
+                for(var g in groupings.entries)
+                  DropdownMenuItem(
+                    value: g.value,
+                    enabled: true,
+                    child: Text(g.key),
+                  )
+              ],
+              onChanged: (g) {
+                if(g!=null) setState(() {
+                  grouping = g;
+                  changeGrouping();
+                });
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: DropdownButton(
+              value: layout,
+              icon: Icon(Icons.keyboard),
+              items: [
+                for(var layout in layouts)
+                  DropdownMenuItem(
+                    value: layout,
+                    enabled: true,
+                    child: Text(layout.name),
+                  )
+              ],
+              onChanged: (l) {
+                if(l!=null) setState(() {
+                  layout = l;
+                  changeGrouping();
+                });
+              },
+            ),
           ),
           IconButton(
             tooltip: "save",
@@ -168,49 +174,158 @@ class _MyHomePageState extends State<MyHomePage> {
           ),
         ],
       ),
-      body: ListView.builder(
-        itemCount: file?.chordList?.length??0,
-        itemBuilder: (ctx, i ) {
-          var (:chord, :output) = file!.chordList![i];
-          d=true;
-          return Row(
+      body: NestedScrollView(
+        headerSliverBuilder: (_,__) => [
+          SliverAppBar(
+            pinned: true,
+            floating: true,
+            expandedHeight: kToolbarHeight,
+            bottom: TabBar(
+                controller: tabcontroller,
+                isScrollable: true,
+                tabs: [
+                ...?chordGroups?.map((group) =>
+                    formatTabHeader(group.key, charToKey: (_){}, keyToChar: (_){}),
+                )
+                ]
+            ),
+          )
+        ],
+            body: TabBarView(
+              controller: tabcontroller,
               children: [
-                Row(children: [
-                  for(var (j,c) in chord.indexed)
-                    formatIn(c,
-                        charToKey: (char){
-                          setState(() {
-                            chord[j] = layout.keycodeFor(char);
-                          });
-                        },
-                        keyToChar: (key){
-                          setState(() {
-                            chord[j] = layout.characterFor(key);
-                          });
-                        }
-                    ),
-                ]),
-                const Icon(Icons.arrow_right_alt),
-                Row(children: [
-                  for(var (j,c) in output.indexed)
-                    formatOut(c,
-                        charToKey: (char){
-                          setState(() {
-                            output[j] = layout.keycodeFor(char);
-                          });
-                        },
-                        keyToChar: (key){
-                          setState(() {
-                            output[j] = layout.characterFor(key);
-                          });
-                        }
-                    ),
-                ]),
-              ]);
-        },
-      ),
+                ...?chordGroups?.map((group) =>
+                    SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          for(var (:chord, :output) in group.value)
+                            Row(
+                                children: [
+                                  Row(children: [
+                                    for(var (j,c) in chord.indexed)
+                                      formatIn(c,
+                                          charToKey: (char){
+                                            setState(() {
+                                              chord[j] = layout.keycodeFor(char);
+                                            });
+                                          },
+                                          keyToChar: (key){
+                                            setState(() {
+                                              chord[j] = layout.characterFor(key);
+                                            });
+                                          }
+                                      ),
+                                  ]),
+                                  const Icon(Icons.arrow_right_alt),
+                                  Row(children: [
+                                    for(var (j,c) in output.indexed)
+                                      formatOut(c,
+                                          charToKey: (char){
+                                            setState(() {
+                                              output[j] = layout.keycodeFor(char);
+                                            });
+                                          },
+                                          keyToChar: (key){
+                                            setState(() {
+                                              output[j] = layout.characterFor(key);
+                                            });
+                                          }
+                                      ),
+                                  ]),
+                                ])
+                        ],
+                      ),
+                    )
+                )
+              ],
+
+            )
+      )
     );
   }
+
+  List<Widget> conversionButtons(BuildContext context, List<dynamic> input) => [
+    TextButton(
+      onPressed: (){
+        setState(() {
+          for(var (i,(:chord, :output)) in input.indexed) {
+            input[i] = (output:output, chord:[...chord.map((c) => switch(c){
+              Character c => switch(layout.keycodeFor(c)){
+                InvalidKeycode() => c,
+                Keycode k => k,
+              },
+              var other => other,
+            })]);
+          }
+        });
+      },
+      child: const Text("chords to keycodes"),
+    ),
+    TextButton(
+      onPressed: (){
+        setState(() {
+          for(var (i,(:chord, :output)) in input.indexed) {
+            input[i] = (output:output, chord:[...chord.map((c) => switch(c){
+              Keycode k => switch(layout.characterFor(k)){
+                UnmappedCharacter() => k,
+                Character c => c,
+              },
+              var other => other,
+            })]);
+          }
+        });
+      },
+      child: const Text("chords to characters"),
+    ),
+    TextButton(
+      onPressed: (){
+        setState(() {
+          for(var (i,(:chord, :output)) in input.indexed) {
+            input[i] = (chord:chord, output:[...output.map((c) => switch(c){
+              Character c => switch(layout.keycodeFor(c)){
+                InvalidKeycode() => c,
+                Keycode k => k,
+              },
+              var other => other,
+            })]);
+          }
+        });
+      },
+      child: const Text("output to keycodes"),
+    ),
+    TextButton(
+      onPressed: (){
+        setState(() {
+          for(var (i,(:chord, :output)) in input.indexed) {
+            input[i] = (chord:chord, output:[...output.map((c) => switch(c){
+              Keycode k => switch(layout.characterFor(k)){
+                UnmappedCharacter() => k,
+                Character c => c,
+              },
+              var other => other,
+            })]);
+          }
+        });
+      },
+      child: const Text("output to characters"),
+    ),
+  ];
+  Widget formatTabHeader(Classification c, {
+    required FutureOr<void> Function(Character c) charToKey,
+    required FutureOr<void> Function(Keycode k) keyToChar,
+  }) => switch(c){
+    Character() => Text(c.char),
+    InvalidKeycode(:var invalidChar) =>
+        Text(invalidChar, style: TextStyle(color: Colors.redAccent, backgroundColor: Colors.red.shade900)),
+    Keycode k => Text(layout.characterFor(k).char),
+    Ignored() => Text("${c.value}", style: const TextStyle(color: Colors.yellow)),
+    Special() => Icon(c.icon),
+    ZERO() => Container(),//const Text("0"),
+    SomeChordMagic() => const Icon(Icons.upcoming_sharp),
+    CharaChommand() => const Icon(Icons.abc),
+    Mouse() => const Icon(Icons.mouse),
+  };
+
   Widget formatIn(Classification c, {
     required FutureOr<void> Function(Character c) charToKey,
     required FutureOr<void> Function(Keycode k) keyToChar,
