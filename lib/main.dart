@@ -14,9 +14,6 @@ void main() {
   runApp(const MyApp());
 }
 
-
-
-
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -43,10 +40,13 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
+typedef chordSpec = ({List<Classification> chord, List<Classification> output});
+typedef chordList = List<chordSpec>;
+typedef chordTab = ({List<Classification> tab, chordList spec});
+
 class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
   BackupFile? file;
-  List<MapEntry<Classification, List<({List<Classification> chord, List<Classification> output})>>>?
-  chordGroups;
+  List<chordTab>? chordTabs;
   late TabController tabcontroller;
   @override
   void initState() {
@@ -60,13 +60,13 @@ class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
   Layout layout = ccQwerty;
   var d = false;
 
-  Classification byChords(({List<Classification> chord, List<Classification> output}) c) =>
+  Classification byChords(chordSpec c) =>
       switch(c.chord.firstWhere((c) => c is! ZERO)){
         Keycode k => layout.characterFor(k),
         var other => other,
       };
 
-  Classification byOutput(({List<Classification> chord, List<Classification> output}) c) =>
+  Classification byOutput(chordSpec c) =>
       switch(c.output.firstWhere((c) => c is! ZERO)){
         Keycode k => layout.characterFor(k),
         var other => other,
@@ -76,17 +76,32 @@ class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
     "chords":byChords,
     "output":byOutput
   };
+
   void changeGrouping(){
-    chordGroups = file?.chordList?.groupListsBy(grouping).entries.sortedBy((e) => e.key).toList();
+    var chordGroups = file?.chordList?.groupListsBy(grouping).entries.sortedBy((e) => e.key).toList();
     file?.chordList?.map((c) =>  byChords(c));
-        tabcontroller.dispose();
+    chordTabs = chordGroups?.fold((acc: <chordTab>[],curr: null as chordTab?),(acct,b) {
+          var (:acc, :curr) = acct;
+          return switch(curr){
+            (spec: var prevSpec, tab: var prevTab) when prevTab.length > 10 || b.value.length > 10 => (
+            acc:[...acc,(tab: prevTab, spec: prevSpec)],
+            curr: (tab: [b.key],spec: b.value)
+            ),
+            (spec: var prevSpec, tab: var prevTab)  => (
+            acc:acc,
+            curr: (tab: [...prevTab,b.key],spec: [...prevSpec,...b.value])
+            ),
+            null => (acc: acc, curr: (tab: [b.key], spec: b.value)),
+          };
+        }).acc;
+    tabcontroller.dispose();
     tabcontroller = TabController(
       length: chordGroups?.length ?? 0,
       vsync: this,
     );
   }
 
-  late Classification Function(({List<Classification> chord, List<Classification> output}) c) grouping = byChords;
+  late Classification Function(chordSpec c) grouping = byChords;
 
 
   @override
@@ -159,7 +174,6 @@ class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
           IconButton(
             tooltip: "save",
             icon: const Icon(Icons.save),
-
             onPressed: file == null ? null : () async {
               var path = await FilePicker.platform.saveFile();
               if(path != null){
@@ -184,9 +198,7 @@ class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
                 controller: tabcontroller,
                 isScrollable: true,
                 tabs: [
-                ...?chordGroups?.map((group) =>
-                    formatTabHeader(group.key, charToKey: (_){}, keyToChar: (_){}),
-                )
+                  ...?chordTabs?.map((group) => formatTabHeader(group.tab)),
                 ]
             ),
           )
@@ -194,11 +206,11 @@ class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
             body: TabBarView(
               controller: tabcontroller,
               children: [
-                ...?chordGroups?.map((group) =>
+                ...?chordTabs?.map((group) =>
                     SingleChildScrollView(
                       child: Column(
                         children: [
-                          for(var (:chord, :output) in group.value)
+                          for(var (:chord, :output) in group.spec)
                             Row(
                                 children: [
                                   Row(children: [
@@ -310,21 +322,34 @@ class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
       child: const Text("output to characters"),
     ),
   ];
-  Widget formatTabHeader(Classification c, {
-    required FutureOr<void> Function(Character c) charToKey,
-    required FutureOr<void> Function(Keycode k) keyToChar,
-  }) => switch(c){
-    Character() => Text(c.char),
-    InvalidKeycode(:var invalidChar) =>
-        Text(invalidChar, style: TextStyle(color: Colors.redAccent, backgroundColor: Colors.red.shade900)),
-    Keycode k => Text(layout.characterFor(k).char),
-    Ignored() => Text("${c.value}", style: const TextStyle(color: Colors.yellow)),
-    Special() => Icon(c.icon),
-    ZERO() => Container(),//const Text("0"),
-    SomeChordMagic() => const Icon(Icons.upcoming_sharp),
-    CharaChommand() => const Icon(Icons.abc),
-    Mouse() => const Icon(Icons.mouse),
-  };
+  Widget formatTabHeader(List<Classification> cs) =>
+  Padding(
+    padding: const EdgeInsets.only(left: 8.0, right: 8, bottom: 8),
+    child: Chip(label:
+        switch(cs){
+          [var a, var b] =>
+              Row(children: [formatTabHeaderLetter(a),Text("-"),formatTabHeaderLetter(b)]),
+          [var a] =>
+              Row(children: [formatTabHeaderLetter(a),]),
+          [] => throw UnimplementedError(),
+          [var a, ..., var b] =>
+              Row(children: [formatTabHeaderLetter(a),Text("-"),formatTabHeaderLetter(b)]),
+        }),
+  );
+
+  Widget formatTabHeaderLetter(Classification c) =>
+      switch(c){
+        Character() => Text(c.char),
+        InvalidKeycode(:var invalidChar) =>
+            Text(invalidChar, style: TextStyle(color: Colors.redAccent, backgroundColor: Colors.red.shade900)),
+        Keycode k => Text(layout.characterFor(k).char),
+        Ignored() => Text("${c.value}", style: const TextStyle(color: Colors.yellow)),
+        Special() => Icon(c.icon),
+        ZERO() => Container(),//const Text("0"),
+        SomeChordMagic() => const Icon(Icons.upcoming_sharp),
+        CharaChommand() => const Icon(Icons.abc),
+        Mouse() => const Icon(Icons.mouse),
+      };
 
   Widget formatIn(Classification c, {
     required FutureOr<void> Function(Character c) charToKey,
