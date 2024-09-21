@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'classification.dart';
-import 'layout.dart';
+import '../model/classification.dart';
+import '../model/layout.dart';
 
 class TabHeader extends StatelessWidget {
   const TabHeader({

@@ -1,11 +1,15 @@
-import 'null_juggling.dart';
+import 'package:charachanger/layouts/dvorak.dart';
+import 'package:charachanger/layouts/qwerty.dart';
+
+import '../null_juggling.dart';
 import 'package:equatable/equatable.dart';
 
-import 'better_try.dart';
+import '../better_try.dart';
 import 'classification.dart';
 import 'package:collection/collection.dart';
 
-abstract class Layout {
+abstract class Layout with EquatableMixin {
+  get props => [];
   const Layout();
   String get name;
   Character characterFor(Keycode k) => switch(k.value){
@@ -37,75 +41,11 @@ abstract class Layout {
 
 }
 
-const ccQwerty = MurcanQwerty();
-const dvorak = Dvorak();
-const swerty = Swerty();
-
 const layouts = [
-  ccQwerty,
-  dvorak,
-  swerty,
+  AmericanQwerty(),
+  Dvorak(),
+  Swerty(),
   ];
-
-class MurcanQwerty extends Layout with EquatableMixin {
-  const MurcanQwerty();
-
-  get props => [];
-  get name => "american qwerty";
-  final conversion260 = const [
-    "a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z",
-    "1","2","3","4","5","6","7","8","9","0",
-];
-
-      final conversion301 = const [
-        "-","=","[","]","\\",
-        null,
-        ";","'","`",",",".","/",
-     ];
-
-
-  final addendum = const {
-  };
-
-}
-
-class Dvorak extends Layout {
-  const Dvorak();
-  get name => "dvorak";
-  final conversion260 = const [
-  "a","x","j","e",".","u","i","d","c","h","t","n","m","b","r","l","'","p","o","y","g","k",",","q","f",";",
-  "1","2","3","4","5","6","7","8","9","0",
-  ];
-  final conversion301 = const [
-    "[","]","/","=","\\",
-    null,
-    "s","-","`","w","v","z",
-  ];
-}
-
-class Swerty extends MurcanQwerty {
-  const Swerty();
-  get name => "qwerty (se)";
-  final conversion301 = const [
-    "+",
-    "`",
-    "å",
-    "¨",
-    "'",
-    null,
-    "ö",
-    "ä",
-    "§",
-    ",",
-    ".",
-    "-",
-  ];
-
-  @override
-  final addendum = const {
-    (356, "ö"),
-  };
-}
 
 extension ListOps<A> on List<A> {
   int? indexWhereOrNull(bool Function(A a) test) {

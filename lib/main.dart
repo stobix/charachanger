@@ -1,11 +1,12 @@
-import 'package:charachanger/button_menu.dart';
-import 'package:charachanger/tab_header.dart';
+import 'package:charachanger/ui/button_menu.dart';
+import 'package:charachanger/ui/tab_header.dart';
 import 'package:flutter/material.dart';
 import 'package:collection/collection.dart';
-import 'char_button.dart';
-import 'layout.dart';
-import 'backup_file.dart';
-import 'classification.dart';
+import 'model/groupings.dart';
+import 'ui/char_button.dart';
+import 'model/layout.dart';
+import 'model/backup_file.dart';
+import 'model/classification.dart';
 import 'typedefs.dart';
 
 void main() {
@@ -42,6 +43,8 @@ class _CharaChangerScreenState extends State<CharaChangerScreen> with TickerProv
   BackupFile? file;
   List<ChordTab>? chordTabs;
   late TabController tabcontroller;
+  late Layout layout;
+  late bool d;
   @override
   void initState() {
     super.initState();
@@ -49,31 +52,14 @@ class _CharaChangerScreenState extends State<CharaChangerScreen> with TickerProv
       length: 0,
       vsync: this,
     );
+    layout = layouts[1];
+    d = false;
   }
 
-  Layout layout = ccQwerty;
-  var d = false;
-
-  Classification byChords(ChordSpec c) =>
-      switch(c.chord.firstWhere((c) => c is! ZERO)){
-        Keycode k => layout.characterFor(k),
-        var other => other,
-      };
-
-  Classification byOutput(ChordSpec c) =>
-      switch(c.output.firstWhere((c) => c is! ZERO)){
-        Keycode k => layout.characterFor(k),
-        var other => other,
-      };
-
-  late var groupings = {
-    "chords":byChords,
-    "output":byOutput
-  };
 
   void changeGrouping(){
-    var chordGroups = file?.chordList?.groupListsBy(grouping).entries.sortedBy((e) => e.key).toList();
-    file?.chordList?.map((c) =>  byChords(c));
+    var chordGroups = file?.chordList?.groupListsBy((c) => grouping(c,layout)).entries.sortedBy((e) => e.key).toList();
+    file?.chordList?.map((c) => byChords(c, layout));
     chordTabs = chordGroups?.fold((acc: <ChordTab>[],curr: null as ChordTab?),(acct,b) {
           var (:acc, :curr) = acct;
           return switch(curr){
@@ -101,7 +87,7 @@ class _CharaChangerScreenState extends State<CharaChangerScreen> with TickerProv
     );
   }
 
-  late Classification Function(ChordSpec c) grouping = byChords;
+  late Classification Function(ChordSpec c, Layout layout) grouping = byChords;
 
   @override
   Widget build(BuildContext context) {

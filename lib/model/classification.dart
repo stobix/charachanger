@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
-import 'main.dart';
+import '../main.dart';
 
 sealed class Classification with EquatableMixin implements Comparable<Classification> {
   get props => [value];

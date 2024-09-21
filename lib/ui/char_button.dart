@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import 'classification.dart';
-import 'layout.dart';
+import '../model/classification.dart';
+import '../model/layout.dart';
 
 class CharButton extends StatelessWidget {
   const CharButton({
