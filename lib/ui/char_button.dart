@@ -40,7 +40,7 @@ class CharButton extends StatelessWidget {
         ),
     Ignored() => Text("${c.value}", style: const TextStyle(color: Colors.yellow)),
     Special s => Icon(s.icon),
-    ZERO() => Container(),//const Text("0"),
+    ZERO() => Container(height: 0,),//const Text("0"),
     SomeChordMagic() => const Icon(Icons.upcoming_sharp),
     CharaChommand() => const Icon(Icons.abc),
     Mouse() => const Icon(Icons.mouse),

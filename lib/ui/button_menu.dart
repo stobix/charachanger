@@ -14,7 +14,7 @@ class ButtonMenu extends StatelessWidget {
   final void Function(List input) inputToCharacters;
   final void Function(List input) outputToKeycodes;
   final void Function(List input) outputToCharacters;
-  final void Function(BackupFile file) onFileSelected;
+  final void Function(File file) onFileSelected;
 
   final Grouping grouping;
   final Map<String,Grouping> groupings;
@@ -52,9 +52,8 @@ class ButtonMenu extends StatelessWidget {
             onPressed: () async {
               var f = await FilePicker.platform.pickFiles();
               if(f != null){
-                var contents = File(f.files.single.path!).readAsStringSync();
-                var parsed = BackupFile.fromStr(contents);
-                onFileSelected(parsed);
+                var file = File(f.files.single.path!);
+                onFileSelected(file);
               }
             },
           ),
