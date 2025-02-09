@@ -15,7 +15,7 @@ class CharButton extends StatelessWidget {
   });
 
   final Layout layout;
-  final Classification c;
+  final CharClassification c;
   final FutureOr<void> Function(Character c) charToKey;
   final FutureOr<void> Function(Keycode k) keyToChar;
 

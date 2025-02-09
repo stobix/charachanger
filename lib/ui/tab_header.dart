@@ -11,7 +11,7 @@ class TabHeader extends StatelessWidget {
   });
 
   final Layout layout;
-  final List<Classification> cs;
+  final List<CharClassification> cs;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +30,7 @@ class TabHeader extends StatelessWidget {
     );
   }
 
-  Widget formatTabHeaderLetter(Classification c) =>
+  Widget formatTabHeaderLetter(CharClassification c) =>
       switch(c){
         Character() => Text(c.char),
         InvalidKeycode(:var invalidChar) => Text(invalidChar, style: TextStyle(color: Colors.redAccent, backgroundColor: Colors.red.shade900)),

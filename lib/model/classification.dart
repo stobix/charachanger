@@ -2,22 +2,23 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import '../main.dart';
 
-sealed class Classification with EquatableMixin implements Comparable<Classification> {
+sealed class CharClassification with EquatableMixin implements Comparable<CharClassification> {
   get props => [value];
   @override
-  int compareTo(Classification other) =>
+  int compareTo(CharClassification other) =>
   switch((this.value, other.value)){
-    (null, null) => 0,
-    (null, _) => -1,
-    (_, null) => 1,
+    (-1, -1) => 0,
+    (-1, _) => -1,
+    (_, -1) => 1,
     (int a,int b) => a.compareTo(b),
   };
 
-  final int? value;
+  // Need this this to always be a number for simplicity's sake, so negative numbers are "absent" instead of null being "absent".
+  final int value;
 
-  Classification({required this.value});
+  CharClassification({required this.value});
 
-  factory Classification.parse(int char) =>
+  factory CharClassification.parse(int char) =>
       switch(char){
         0 => ZERO(),
         int char when char < 32 => Ignored(value: char),
@@ -33,10 +34,10 @@ sealed class Classification with EquatableMixin implements Comparable<Classifica
         int() => Ignored(value: char),
       };
 }
-class ZERO extends Classification {
+class ZERO extends CharClassification {
   ZERO():super(value: 0);
 }
-class Character extends Classification {
+class Character extends CharClassification {
   final String char;
   Character({required this.char, required super.value});
   @override
@@ -46,31 +47,31 @@ class UnmappedCharacter extends Character {
   UnmappedCharacter({required super.char, required super.value});
 
 }
-class Keycode extends Classification {
+class Keycode extends CharClassification {
   Keycode({required super.value});
   String toString() => "$runtimeType $value";
 }
 
 class InvalidKeycode extends Keycode {
   String invalidChar;
-  InvalidKeycode({required this.invalidChar}):super(value: null);
+  InvalidKeycode({required this.invalidChar}):super(value: -1);
 }
 
-class Ignored extends Classification {
+class Ignored extends CharClassification {
   Ignored({required super.value});
   String toString() => "$runtimeType $value";
 }
-class SomeChordMagic extends Classification {
+class SomeChordMagic extends CharClassification {
   SomeChordMagic({required super.value});
 }
-class CharaChommand extends Classification {
+class CharaChommand extends CharClassification {
   CharaChommand({required super.value});
 }
-class Special extends Classification {
+class Special extends CharClassification {
   final IconData? icon;
   Special( {this.icon,required super.value});
   String toString() => "$runtimeType $value";
 }
-class Mouse extends Classification {
+class Mouse extends CharClassification {
   Mouse({required super.value});
 }

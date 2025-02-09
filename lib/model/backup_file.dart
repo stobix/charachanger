@@ -1,10 +1,13 @@
 import 'dart:convert';
 
+import 'package:charachanger/typedefs.dart';
+
+import '../dynamic_libraries/chord_spec.dart';
 import 'classification.dart';
 
 sealed class BackupFile {
-  List<({List<Classification> chord, List<Classification> output})>? get chordList;
-  set chordList(List<({List<Classification> chord, List<Classification> output})>? l);
+  List<ChordSpec>? get chordList;
+  set chordList(List<ChordSpec>? l);
   static BackupFile fromStr(String str){
     var json = jsonDecode(str) as Map<String, dynamic>;
 
@@ -63,7 +66,7 @@ class FullBackupFile extends BackupFile {
   }
 
   @override
-  set chordList(List<({List<Classification> chord, List<Classification> output})>? l) {
+  set chordList(List<ChordSpec>? l) {
     chords.chordList = l;
   }
 }
@@ -80,7 +83,7 @@ class ChordsBackupFile extends BackupFile {
   get type => "chords";
   get jsonProps => {
     "chords": <List<List<int>>>[
-      for(var (:chord, :output) in (chordList!))
+      for(var ChordSpec(:chord, :output) in (chordList!))
         <List<int>>[
           [ for(final c in chord)
             c.value ?? 0
@@ -131,7 +134,7 @@ class LayoutBackupFile extends BackupFile {
   };
 }
 
-List<({List<Classification> chord, List<Classification> output})> chordsFromList(List chords) {
+List<ChordSpec> chordsFromList(List chords) {
   // Just some mandatory type juggling
   List<List<List<int>>> x = [
     for(var l in chords.whereType<List>())
@@ -146,15 +149,15 @@ List<({List<Classification> chord, List<Classification> output})> chordsFromList
 
   return [
     for(var l in x)
-      (
-      chord: [
-        for(var chordChar in l[0])
-          Classification.parse(chordChar)
-      ],
-      output: [
-        for(var chordChar in l[1])
-          Classification.parse(chordChar)
-      ],
+      ChordSpec(
+        chord: [
+          for(var chordChar in l[0])
+            CharClassification.parse(chordChar)
+        ],
+        output: [
+          for(var chordChar in l[1])
+            CharClassification.parse(chordChar)
+        ],
       )
   ];
 }
