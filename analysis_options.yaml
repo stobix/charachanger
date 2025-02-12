@@ -7,3 +7,8 @@ include: package:flutter_lints/flutter.yaml
 linter:
   rules:
     prefer_expression_function_bodies
+
+code_style:
+  line_length: 800
+  prefer_expression_function_bodies: true
+  lines_longer_than_80_chars: ignore
