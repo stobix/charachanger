@@ -14,12 +14,12 @@ import '../model/backup_file.dart';
 import '../ui/chord_grouping.dart';
 
 class GroupingsRepo {
-  BackupFile? file;
+  BackupFile? openedFile;
 
   Layout layout = layouts.first;
 
-  BehaviorSubject<GroupingState> _currentGroupingStreaam = BehaviorSubject();
-  late Stream<GroupingState> currentGroupingStreaam = _currentGroupingStreaam.stream;
+  BehaviorSubject<GroupingState> _currentGroupingStream = BehaviorSubject();
+  late Stream<GroupingState> currentGroupingStream = _currentGroupingStream.stream;
 
   BehaviorSubject<Library> _selectedGroupStream = BehaviorSubject();
   late Stream<Library> selectedGroupStream = _selectedGroupStream.stream;
@@ -33,19 +33,24 @@ class GroupingsRepo {
 
   Future<void> loadFile(File file) async{
     var contents = file.readAsStringSync();
-    var parsed = BackupFile.fromStr(contents);
-    var specs = parsed.chordList ?? [];
+    openedFile = BackupFile.fromStr(contents);
+    var specs = openedFile?.chordList ?? [];
     await populateLibraries(specs);
     await selectLibrary(null);
   }
 
   Future<void> saveFile(File saveTo) async {
-    switch(file?.toJson()){
-      case null: break;
+    openedFile?.chordList = groups.values.expand((e) => e.specs).toList();
+    switch (openedFile?.toJson()) {
+      case null:
+        print("Nothing to save");
+        break;
       case var json:
         var jsonStr = jsonEncode(json);
+        print("Saving to file : $jsonStr");
         await saveTo.writeAsString(jsonStr);
-    };
+        print("Saved to file");
+    }
   }
 
   Future<void> convertAllChordsToKeycodes(Layout layout) async{
@@ -101,10 +106,24 @@ class GroupingsRepo {
   }
 
   void setGroup(ChordSpec spec, ChordHash? group){
+    switch(spec.movedToGroup(group)){
+      case null: 
+        print("Would've removed from group");
+      break;
+      case var newSpec:
+        print("Changing from ${spec.chord} to ${newSpec.chord}");
+        selectedGroup.specs.remove(spec);
+        groups[group]!.specs.add(newSpec);
+        _selectedGroupStream.add(selectedGroup);
+    }
+    ;
     print("Would've changed groups");
   }
 
-  Future<void> createGroupings(Library library, CharClassification Function(ChordSpec, Layout) grouping, Layout layout) async {
+  Future<void> createGroupings(Library library,
+      CharClassification Function(ChordSpec, Layout) grouping,
+      Layout layout,
+      ) async {
 
     // Sort the groups depending on the current keyboard layout
     var chordGroups = [
@@ -131,7 +150,7 @@ class GroupingsRepo {
     if(currentChars.isNotEmpty)
       acc.add(ChordGrouping(initials: currentChars , chordSpecs: currentSpecs));
 
-    _currentGroupingStreaam.add(GroupingState(chordGroupings: acc));
+    _currentGroupingStream.add(GroupingState(chordGroupings: acc));
   }
 
 }

@@ -1,4 +1,3 @@
-import 'package:charachanger/dynamic_libraries/chord_group.dart';
 import 'package:charachanger/model/layout.dart';
 
 import '../hashing.dart';
@@ -23,10 +22,6 @@ sealed class ChordSpec {
 
   ChordSpec._({required List<CharClassification> chord, required this.output}): _chord = chord;
 
-  void moveToGroup(DynamicLibrary group){
-
-  }
-
   void convertChordToKeycodes(Layout layout){
     chord = chord.convertAllToKeycodes(layout);
   }
@@ -40,28 +35,41 @@ sealed class ChordSpec {
     output = output.convertAllToCharacters(layout);
   }
 
+  ChordSpec? movedToGroup(ChordHash? groupHash);
+
+  List<List<int>> toJson(){
+    return [
+      [ for(final c in _chord)
+        c.value ?? 0
+      ],
+      [ for(final e in output)
+        e.value ?? 0
+      ]
+    ];
+  }
+
 }
 
 
 extension ChordConversios on List<CharClassification>{
-  convertAllToCharacters(Layout layout){
+   List<CharClassification> convertAllToCharacters(Layout layout){
     return map((c)=>switch(c){
       Keycode k => switch(layout.characterFor(k)){
         UnmappedCharacter() => k,
         Character c => c,
       },
       var other => other,
-    });
+    }).toList();
   }
 
-convertAllToKeycodes(Layout layout) {
+List<CharClassification> convertAllToKeycodes(Layout layout) {
   return map((c)=>switch(c){
     Character c => switch(layout.keycodeFor(c)){
       InvalidKeycode() => c,
       Keycode k => k,
     },
     var other => other,
-  });
+  }).toList();
   }
 }
 
@@ -71,12 +79,25 @@ class ChordSpecGroup extends ChordSpec{
 
   late ChordHash hashTag = ChordHash.fromChord(_chord);
 
+  movedToGroup(ChordHash? groupHash){
+    return null;
+  }
+
 }
 class ChordSpecGroupMember extends ChordSpec{
 
   ChordSpecGroupMember( {required super.chord, required super.output}):super._();
 
   late ChordHash groupTag = ChordHash.fromChordStart(_chord);
+
+  movedToGroup(ChordHash? groupHash){
+    if(groupHash == null) return ChordSpecBase(chord: ChordHash.cleanChordStart(chord), output: output);
+    var newChord = ChordHash.cleanChordStart(chord);
+    for(var (i,c) in groupHash.asList.indexed){
+      newChord[i] = CharClassification.parse(c);
+    }
+    return ChordSpecGroupMember(chord: newChord, output: output);
+  }
 }
 
 class ChordSpecGroupAndMember extends ChordSpecGroupMember implements ChordSpecGroup {
@@ -85,9 +106,21 @@ class ChordSpecGroupAndMember extends ChordSpecGroupMember implements ChordSpecG
 
   ChordSpecGroupAndMember({required super.chord, required super.output});
 
+  movedToGroup(ChordHash? groupHash){
+    return null;
+  }
 }
 
 class ChordSpecBase extends ChordSpec{
 
   ChordSpecBase( {required super.chord, required super.output}):super._();
+
+  movedToGroup(ChordHash? groupHash){
+    if(groupHash == null) return ChordSpecBase(chord: chord, output: output);
+    var newChord = chord;
+    for(var (i,c) in groupHash.asList.indexed){
+      newChord[i] = CharClassification.parse(c);
+    }
+    return ChordSpecGroupMember(chord: chord, output: output);
+  }
 }

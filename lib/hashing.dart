@@ -75,6 +75,8 @@ class ChordHash with EquatableMixin  implements Comparable<ChordHash> {
 
   get props => [hash];
 
+  List<int> get asList => hashToList(hash);
+
   ChordHash.fromChord(List<CharClassification> chord){
     var values = [ for(var CharClassification(:value) in chord) value ];
     hash = hashChord(values);
@@ -85,7 +87,6 @@ class ChordHash with EquatableMixin  implements Comparable<ChordHash> {
     var firstValues = [...values.takeWhile((e)=> e!=0)];
     hash = listToHash(firstValues);
   }
-
 
   static List<CharClassification> cleanChordStart(List<CharClassification> chord){
     var reachedMidpoint = false;

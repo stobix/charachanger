@@ -17,7 +17,7 @@ sealed class BackupFile {
       var eh => throw eh,
     };
   }
-  toJson() => {
+  Map<String, dynamic> toJson() => {
     "charaVersion":1,
     "type": type,
     ...jsonProps,
@@ -40,6 +40,7 @@ class FullBackupFile extends BackupFile {
       ]
     ]
   };
+
 
   late final ChordsBackupFile chords;
   late final SettingsBackupFile settings;
@@ -83,15 +84,8 @@ class ChordsBackupFile extends BackupFile {
   get type => "chords";
   get jsonProps => {
     "chords": <List<List<int>>>[
-      for(var ChordSpec(:chord, :output) in (chordList!))
-        <List<int>>[
-          [ for(final c in chord)
-            c.value ?? 0
-          ],
-          [ for(final e in output)
-            e.value ?? 0
-          ]
-        ]
+      for(var spec in (chordList!))
+        spec.toJson()
     ]
   };
 

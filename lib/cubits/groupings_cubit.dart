@@ -21,7 +21,7 @@ class GroupingsCubit extends Cubit<GroupingsState> {
       NoChords(layout: layout, grouping: grouping)
   ){
 
-    repo.currentGroupingStreaam.listen((g){
+    repo.currentGroupingStream.listen((g){
         var currentTabs = [
           for( var group in g.chordGroupings  )
             ChordTab(tab: group.initials, chordSpecs: group.chordSpecs)
