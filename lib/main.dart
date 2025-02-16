@@ -70,6 +70,7 @@ class _CharaChangerScreenState extends State<CharaChangerScreen> with TickerProv
         };
         print("len: $tablen");
         final tabcontroller = TabController(
+          initialIndex: context.read<TabCubit>().state.selectedIndex,
           length: tablen,
           vsync: this,
         );
