@@ -11,7 +11,7 @@ import 'package:rxdart/rxdart.dart';
 
 
 import '../model/backup_file.dart';
-import '../ui/chord_grouping.dart';
+import '../model/chord_grouping.dart';
 
 class GroupingsRepo {
   BackupFile? openedFile;
@@ -119,6 +119,21 @@ class GroupingsRepo {
     ;
     print("Would've changed groups");
   }
+
+  void copyToGroup(ChordSpec spec, ChordHash? group){
+    switch(spec.movedToGroup(group)){
+      case null: 
+        print("Would've removed from group");
+      break;
+      case var newSpec:
+        print("Changing from ${spec.chord} to ${newSpec.chord}");
+        groups[group]!.specs.add(newSpec);
+        // TODO uppdatera _currentGroupingStream så att den speglar ändringen
+    }
+    ;
+    print("Would've changed groups");
+  }
+
 
   Future<void> createGroupings(Library library,
       CharClassification Function(ChordSpec, Layout) grouping,

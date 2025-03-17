@@ -12,11 +12,3 @@ typedef Grouping = CharClassification Function(ChordSpec c, Layout layout);
 
 
 
-/// En tabb med chords
-class ChordTab with EquatableMixin{
-  get props => [tab, chordSpecs];
-  List<CharClassification> tab;
-  List<ChordSpec> chordSpecs;
-
-  ChordTab({required this.tab, required this.chordSpecs});
-}

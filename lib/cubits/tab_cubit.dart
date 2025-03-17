@@ -1,6 +1,8 @@
 import 'package:bloc/bloc.dart';
+import 'package:charachanger/chord_tab.dart';
 import 'package:charachanger/cubits/groupings_repo.dart';
 import 'package:charachanger/typedefs.dart';
+import 'package:charachanger/model/groupings.dart';
 
 class TabState {
   final int selectedIndex;
@@ -13,6 +15,11 @@ class TabState {
       selectedIndex: selectedIndex ?? this.selectedIndex,
       tabs: tabs ?? this.tabs,
     );
+  }
+
+  @override
+  String toString() {
+    return 'TabState(selectedIndex: $selectedIndex, tabs: $tabs)';
   }
 }
 

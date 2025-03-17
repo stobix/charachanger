@@ -6,8 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ChordLibrariesBar extends StatelessWidget {
+  final bool shouldCopy;
   const ChordLibrariesBar({
-    super.key,
+    super.key, required this.shouldCopy,
   });
 
   @override

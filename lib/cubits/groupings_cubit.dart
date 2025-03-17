@@ -1,18 +1,16 @@
-import 'dart:ffi';
-import 'dart:io';
 
-import 'package:charachanger/cubits/groupings_repo.dart';
-import 'package:charachanger/dynamic_libraries/chord_group.dart';
-import 'package:charachanger/hashing.dart';
-import 'package:charachanger/model/backup_file.dart';
-import 'package:charachanger/model/layout.dart';
+import 'package:charachanger/chord_tab.dart';
+
+import 'groupings_repo.dart';
+import '../dynamic_libraries/chord_group.dart';
+import '../hashing.dart';
+import '../model/layout.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../dynamic_libraries/chord_spec.dart';
 import '../model/classification.dart';
 import '../typedefs.dart';
-import 'package:collection/collection.dart';
 
 part 'groupings_state.dart';
 
@@ -52,7 +50,7 @@ class GroupingsCubit extends Cubit<GroupingsState> {
   }
 
 
-  Future<void> setLayeut(Layout layout) async {
+  Future<void> setLayout(Layout layout) async {
     emit(state.withLayout(layout));
 
   }

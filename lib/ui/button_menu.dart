@@ -88,7 +88,7 @@ class ButtonMenu extends StatelessWidget {
                 ],
                 onChanged: (l) {
                   if(l!=null)
-                    context.read<GroupingsCubit>().setLayeut(l);
+                    context.read<GroupingsCubit>().setLayout(l);
                 },
               ),
             ),
@@ -97,6 +97,7 @@ class ButtonMenu extends StatelessWidget {
               icon: const Icon(Icons.save),
               onPressed: () async {
                 var path = await FilePicker.platform.saveFile();
+                print("savepath: $path");
                 if(path != null){
                   context.read<GroupingsRepo>().saveFile(File(path));
                 }
@@ -106,6 +107,8 @@ class ButtonMenu extends StatelessWidget {
       ),
     );
   }
+
+
 
   List<Widget> conversionButtons(BuildContext context, Layout layout, ) => [
     TextButton(
