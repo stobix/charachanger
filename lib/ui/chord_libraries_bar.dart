@@ -27,8 +27,9 @@ class ChordLibrariesBar extends StatelessWidget {
                       ...libraryNames.map(
                         (group) => DragTarget<List<ChordSpec>>(
                           onWillAcceptWithDetails: (details) => details.data.every((chord) => switch (chord) { 
-                            ChordSpecLibrary() => false, 
-                            ChordSpecLibraryMember(:var groupTag) => groupTag != group.hashTag, 
+                            ChordSpecLibraryAndMember(:var libraryTag, :var ownTag) => libraryTag != group.ownTag && ownTag != group.ownTag, 
+                            ChordSpecLibraryMember(:var libraryTag) => libraryTag != group.ownTag, 
+                            ChordSpecLibrary(: var ownTag) => ownTag != group.ownTag, 
                             ChordSpecBase() => true 
                             }),
                           onAcceptWithDetails: (details) {
@@ -52,8 +53,9 @@ class ChordLibrariesBar extends StatelessWidget {
                       ),
                       DragTarget<List<ChordSpec>>(
                         onWillAcceptWithDetails: (details) => details.data.every((chord) => switch (chord) {
-                              ChordSpecLibrary() => false,
+                              ChordSpecLibraryAndMember() => true,
                               ChordSpecLibraryMember() => true,
+                              ChordSpecLibrary() => false,
                               ChordSpecBase() => false
                             }),
                         onAcceptWithDetails: (details) {

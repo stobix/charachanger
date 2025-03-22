@@ -82,12 +82,12 @@ class GroupingsRepo {
           ... specs.whereType<ChordSpecLibrary>().whereNot((e) => e is ChordSpecLibraryMember )
         ]);
 
-    for(var group in specs.whereType<ChordSpecLibrary>()){
-      var children = specs.whereType<ChordSpecLibraryMember>().where((e)=>e.isInGroup(group));
-      libraryMap[group.hashTag] =
+    for(var library in specs.whereType<ChordSpecLibrary>()){
+      var children = specs.whereType<ChordSpecLibraryMember>().where((e)=>e.isInLibrary(library));
+      libraryMap[library.ownTag] =
           DynamicLibrary(
-              tag: group.hashTag,
-              name: group.chord,
+              tag: library.ownTag,
+              name: library.chord,
               specs: [ ...children ],
           );
     }
@@ -98,30 +98,70 @@ class GroupingsRepo {
   }
 
   Future<void> selectLibrary(ChordSpecLibrary? library) async {
-    selectedGroup = libraryMap[library?.hashTag]!;
+    selectedGroup = libraryMap[library?.ownTag]!;
     _selectedGroupStream.add(selectedGroup);
   }
 
 /// Set the group of the given specs to the given group
-  void setLibraryFor(List<ChordSpec> specs, ChordSpecLibrary? group) {
+  void setLibraryFor(List<ChordSpec> specs, ChordSpecLibrary? library) {
     specs.forEach((spec) {
-      switch (spec.movedToGroup(group)) {
-        case null:
-          print("Would've removed from group");
-          break;
-        case var newSpec:
-          print("Changing from ${spec.chord} to ${newSpec.chord}");
-          selectedGroup.specs.remove(spec);
-          libraryMap[group]!.specs.add(newSpec);
-          _selectedGroupStream.add(selectedGroup);
-      }
+      setLibraryForSpec(spec, library);
     });
-    print("Would've changed groups");
+  }
+
+  void setLibraryForSpec(ChordSpec spec, ChordSpecLibrary? library) {
+    switch (spec) {
+      case ChordSpecLibraryAndMember libraryToMove:
+        var newSpec = libraryToMove.asMovedToLibrary(library);
+        var subSpecs = libraryMap[libraryToMove.ownTag]?.specs;
+        if (subSpecs != null) {
+          setLibraryFor(subSpecs, newSpec);
+        }
+        libraryMap[libraryToMove.libraryTag]?.specs.remove(spec);
+        libraryMap.remove(libraryToMove.ownTag);
+        libraryMap.update(newSpec.ownTag, (lib) => lib, ifAbsent: () => 
+          DynamicLibrary(name: newSpec.chord, tag: newSpec.ownTag, specs: [])
+        );
+        if (library == null)
+          libraryMap[null]!.specs.add(newSpec);
+        else {
+          libraryMap.update(library.ownTag, (lib) => lib..specs.add(newSpec), ifAbsent: () => DynamicLibrary(name: library.chord, tag: library.ownTag, specs: [newSpec]));
+        }
+        break;
+      case ChordSpecLibrary libraryToMove:
+        if (library == null) return;
+        var newSpec = libraryToMove.asMovedToLibrary(library);
+        var subSpecs = libraryMap[libraryToMove.ownTag]?.specs;
+        if (subSpecs != null) {
+          setLibraryFor(subSpecs, newSpec);
+        }
+        libraryMap.remove(libraryToMove.ownTag);
+        libraryMap.update(newSpec.ownTag, (lib) => lib, ifAbsent: () => 
+          DynamicLibrary(name: newSpec.chord, tag: newSpec.ownTag, specs: [])
+        );
+        libraryMap[null]!.specs.remove(libraryToMove);
+        libraryMap.update(library.ownTag, (lib) => lib..specs.add(newSpec), ifAbsent: () => DynamicLibrary(name: library.chord, tag: library.ownTag, specs: [newSpec]));
+        break;
+      case ChordSpecLibraryMember memberToMove:
+        var newSpec = spec.asMovedToLibrary(library);
+        libraryMap[memberToMove.libraryTag]?.specs.remove(spec);
+        if (library == null)
+          libraryMap[null]!.specs.add(newSpec);
+        else {
+          libraryMap.update(library.ownTag, (lib) => lib..specs.add(newSpec), ifAbsent: () => DynamicLibrary(name: library.chord, tag: library.ownTag, specs: [newSpec]));
+        }
+        break;
+      case ChordSpecBase():
+        if (library == null) return;
+        var newSpec = spec.asMovedToLibrary(library);
+        libraryMap[null]!.specs.remove(spec);
+        libraryMap.update(library.ownTag, (lib) => lib..specs.add(newSpec), ifAbsent: () => DynamicLibrary(name: library.chord, tag: library.ownTag, specs: [newSpec]));
+    }
   }
 
 /// Copy the given specs to the given group
   void copyToGroup(ChordSpec spec, ChordSpecLibrary? group){
-    switch(spec.movedToGroup(group)){
+    switch(spec.asMovedToLibrary(group)){
       case null: 
         print("Would've removed from group");
       break;

@@ -92,7 +92,7 @@ sealed class ChordSpec {
     output = output.convertAllToCharacters(layout);
   }
 
-  ChordSpec? movedToGroup(ChordSpecLibrary? group);
+  ChordSpec asMovedToLibrary(ChordSpecLibrary? group);
 
   List<List<int>> toJson(){
     return [
@@ -135,10 +135,10 @@ class ChordSpecBase extends ChordSpec{
 
   ChordSpecBase( {required super.chord, required super.output}):super._();
 
-  movedToGroup(ChordSpecLibrary? group){
+  asMovedToLibrary(ChordSpecLibrary? group){
     if(group == null) return ChordSpecBase(chord: chord, output: output);
     var newChord = chord;
-    for(var (i,c) in group.hashTag.asList.indexed){
+    for(var (i,c) in group.ownTag.asList.indexed){
       newChord[i] = CharClassification.parse(c);
     }
     return ChordSpecLibraryMember(chord: chord, output: output, parentNames: []);
@@ -150,12 +150,21 @@ class ChordSpecLibrary extends ChordSpec{
 
   ChordSpecLibrary( {required super.chord, required super.output}):super._();
 
-  late ChordHash hashTag = ChordHash.fromChord(_chord);
+  late ChordHash ownTag = ChordHash.fromChord(_chord);
 
-  movedToGroup(ChordSpecLibrary? groupHash){
-    return null;
+  ChordSpecLibrary asMovedToLibrary(ChordSpecLibrary? library){
+    if(library == null) return this;
+    var newChord = ChordHash.cleanChordStart(chord);
+    for(var (i,c) in library.ownTag.asList.indexed){
+      newChord[i] = CharClassification.parse(c);
+    }
+    return switch(library){
+      ChordSpecLibraryAndMember(chord: var chord, :var parentNames) => 
+        ChordSpecLibraryAndMember(chord: chord, output: output, parentNames: [...parentNames,chord]),
+      ChordSpecLibrary(chord: var chord) => 
+        ChordSpecLibraryAndMember(chord: chord, output: output, parentNames: [chord]),
+    };
   }
-
 }
 
 /// A chord that is a member of a library
@@ -164,19 +173,19 @@ class ChordSpecLibraryMember extends ChordSpec{
   ChordSpecLibraryMember( {required super.chord, required super.output, required this.parentNames}):super._();
 
   final List<List<CharClassification>> parentNames;
-  late ChordHash groupTag = ChordHash.fromChordStart(_chord);
+  late ChordHash libraryTag = ChordHash.fromChordStart(_chord);
 
-  bool isInGroup(ChordSpecLibrary group){
-    return group.hashTag == groupTag;
+  bool isInLibrary(ChordSpecLibrary library){
+    return library.ownTag == libraryTag;
   }
 
-  movedToGroup(ChordSpecLibrary? group){
-    if(group == null) return ChordSpecBase(chord: ChordHash.cleanChordStart(chord), output: output);
+  asMovedToLibrary(ChordSpecLibrary? library){
+    if(library == null) return ChordSpecBase(chord: ChordHash.cleanChordStart(chord), output: output);
     var newChord = ChordHash.cleanChordStart(chord);
-    for(var (i,c) in group.hashTag.asList.indexed){
+    for(var (i,c) in library.ownTag.asList.indexed){
       newChord[i] = CharClassification.parse(c);
     }
-    return switch(group){
+    return switch(library){
       ChordSpecLibraryMember(parentNames:var libParents, chord:var libName) => 
         ChordSpecLibraryMember(chord: newChord, output: output, parentNames: [...libParents,libName]),
       ChordSpecLibrary(chord:var libName) => 
@@ -188,11 +197,23 @@ class ChordSpecLibraryMember extends ChordSpec{
 /// A chord that is a member of a library and also a library in itself
 class ChordSpecLibraryAndMember extends ChordSpecLibraryMember implements ChordSpecLibrary {
 
-  late ChordHash hashTag = ChordHash.fromChord(_chord);
+  late ChordHash ownTag = ChordHash.fromChord(_chord);
 
   ChordSpecLibraryAndMember({required super.chord, required super.output, required super.parentNames});
 
-  movedToGroup(ChordSpecLibrary? group){
-    return null;
+  asMovedToLibrary(ChordSpecLibrary? library){
+    var newChord = ChordHash.cleanChordStart(chord);
+    if(library == null) {
+      return ChordSpecLibrary(chord: newChord, output: output);
+    }
+    for(var (i,c) in library.ownTag.asList.indexed){
+      newChord[i] = CharClassification.parse(c);
+    }
+    return switch(library){
+      ChordSpecLibraryAndMember(chord: var chord, :var parentNames) => 
+        ChordSpecLibraryAndMember(chord: chord, output: output, parentNames: [...parentNames,chord]),
+      ChordSpecLibrary(chord: var chord) => 
+        ChordSpecLibraryAndMember(chord: chord, output: output, parentNames: [chord]),
+    };
   }
 }
