@@ -3,8 +3,7 @@ part of 'groupings_cubit.dart';
 sealed class GroupingsState extends Equatable {
   get props => [layout, grouping];
   final Layout layout;
-  final CharClassification Function(ChordSpec c, Layout layout) grouping;
-
+  final Grouping grouping;
 
   GroupingsState({required this.layout, required this.grouping, });
 
@@ -20,41 +19,48 @@ class NoChords extends GroupingsState {
   GroupingsState withLayout(Layout layout) => NoChords(layout: layout, grouping: grouping, );
 
   @override
-  GroupingsState withGrouping(Grouping grouping) => NoChords(layout: layout, grouping: grouping, );
+  GroupingsState withGrouping(Grouping grouping) => NoChords(layout: layout, grouping: grouping);
 
-  HasGrouping toEmptyGrouping() => HasGrouping(chordTabs: [], grouping: grouping, layout: layout, currentGroup: BaseLibrary(specs: []), libraryNames: []);
+  HasGrouping toEmptyGrouping() => 
+  HasGrouping(
+    chordTabs: [], 
+    grouping: grouping, 
+    layout: layout, 
+    currentLibrary: BaseLibrary(specs: []), 
+    libraryNames: []
+  );
 }
 
 class HasGrouping extends GroupingsState {
-  get props => [layout,grouping,currentGroup, chordTabs, libraryNames];
+  get props => [layout,grouping,currentLibrary, chordTabs, libraryNames];
 
   final List<ChordTab> chordTabs;
 
-  final Library currentGroup;
+  final Library currentLibrary;
 
-  final List<({ChordHash? hash, List<CharClassification> name})> libraryNames;
+  final List<ChordSpecLibrary> libraryNames;
 
-  HasGrouping({required this.chordTabs, required super.grouping, required super.layout, required this.currentGroup, required this.libraryNames}){
-    print("current: ${currentGroup}");
+  HasGrouping({required this.chordTabs, required super.grouping, required super.layout, required this.currentLibrary, required this.libraryNames}){
+    print("current: ${currentLibrary}");
   }
 
   @override
   GroupingsState withLayout(Layout layout) =>
-      HasGrouping(layout: layout, grouping: grouping, currentGroup: currentGroup, libraryNames: libraryNames, chordTabs: chordTabs);
+      HasGrouping(layout: layout, grouping: grouping, currentLibrary: currentLibrary, libraryNames: libraryNames, chordTabs: chordTabs);
 
   @override
   GroupingsState withGrouping(Grouping grouping) =>
-      HasGrouping(layout: layout, grouping: grouping, currentGroup: currentGroup, libraryNames: libraryNames, chordTabs: chordTabs);
+      HasGrouping(layout: layout, grouping: grouping, currentLibrary: currentLibrary, libraryNames: libraryNames, chordTabs: chordTabs);
 
   HasGrouping copy({
     final List<ChordTab>? chordTabs,
-    final Library? currentGroup,
-    final List<({ChordHash? hash, List<CharClassification> name})>? libraryNames,
+    final Library? currentLibrary,
+    final List<ChordSpecLibrary>? libraryNames,
   }) =>
       HasGrouping(
           grouping: grouping,
           layout: layout,
-          currentGroup: currentGroup ?? this.currentGroup,
+          currentLibrary: currentLibrary ?? this.currentLibrary,
           libraryNames: libraryNames ?? this.libraryNames,
           chordTabs: chordTabs ?? this.chordTabs,
   );

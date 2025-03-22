@@ -3,21 +3,75 @@ import 'package:charachanger/model/layout.dart';
 import '../hashing.dart';
 import '../model/classification.dart';
 
+
+sealed class ChordSpecFirstPass {
+  List<CharClassification> _chord;
+  List<CharClassification> output;
+
+  late List<CharClassification> chord = ChordHash.cleanChordStart(_chord);
+
+  ChordSpecFirstPass._({required List<CharClassification> chord, required this.output}): _chord = chord;
+
+  ChordSpec finalize();
+}
+
+class ChordSpecBaseFirstPass extends ChordSpecFirstPass{
+
+  ChordSpecBaseFirstPass( {required super.chord, required super.output}):super._();
+
+  finalize() => ChordSpecBase(chord: chord, output: output);
+
+
+}
+
+class ChordSpecLibraryFirstPass extends ChordSpecFirstPass{
+
+  ChordSpecLibraryFirstPass( {required super.chord, required super.output}):super._();
+
+  late ChordHash hashTag = ChordHash.fromChord(_chord);
+
+  ChordSpec finalize() => ChordSpecLibrary(chord: chord, output: output);
+
+}
+
+class ChordSpecLibraryMemberFirstPass extends ChordSpecFirstPass{
+
+  ChordSpecLibraryMemberFirstPass( {required super.chord, required super.output, required this.parentNames}):super._();
+
+  List<List<CharClassification>> parentNames;
+  late ChordHash groupTag = ChordHash.fromChordStart(_chord);
+
+  ChordSpec finalize() => ChordSpecLibraryMember(chord: chord, output: output, parentNames: parentNames);
+}
+
+class ChordSpecLibraryAndMemberFirstPass extends ChordSpecLibraryMemberFirstPass implements ChordSpecLibraryFirstPass {
+
+  late ChordHash hashTag = ChordHash.fromChord(_chord);
+
+  ChordSpecLibraryAndMemberFirstPass({required super.chord, required super.output, super.parentNames = const []});
+
+  ChordSpec finalize() => ChordSpecLibraryAndMember(chord: chord, output: output, parentNames: parentNames);
+}
+
+
+/// Specifies the output of a chord. 
+/// Subclasses of this class models the libary tree structure.
 sealed class ChordSpec {
   List<CharClassification> _chord;
   List<CharClassification> output;
 
   late List<CharClassification> chord = ChordHash.cleanChordStart(_chord);
 
-  factory ChordSpec({required List<CharClassification> chord, required List<CharClassification> output}){
+  static ChordSpecFirstPass firstPass({required List<CharClassification> chord, required List<CharClassification> output}){
 
     var isGroup = output.any((CharClassification e) => e.value == 558);
-    if(isGroup)return ChordSpecGroup(chord: chord, output: output);
 
     var isGrouped = chord.first.value != 0;
-    if(isGrouped) return ChordSpecGroupMember(chord: chord, output: output);
-    // TODO subgroups
-    return ChordSpecBase(chord: chord, output: output);
+    if(isGroup && isGrouped) return ChordSpecLibraryAndMemberFirstPass(chord: chord, output: output);
+    if(isGroup)return ChordSpecLibraryFirstPass(chord: chord, output: output);
+    if(isGrouped) return ChordSpecLibraryFirstPass(chord: chord, output: output);
+
+    return ChordSpecBaseFirstPass(chord: chord, output: output);
   }
 
   ChordSpec._({required List<CharClassification> chord, required this.output}): _chord = chord;
@@ -35,7 +89,7 @@ sealed class ChordSpec {
     output = output.convertAllToCharacters(layout);
   }
 
-  ChordSpec? movedToGroup(ChordHash? groupHash);
+  ChordSpec? movedToGroup(ChordSpecLibrary? group);
 
   List<List<int>> toJson(){
     return [
@@ -51,7 +105,7 @@ sealed class ChordSpec {
 }
 
 
-extension ChordConversios on List<CharClassification>{
+extension ChordConversions on List<CharClassification>{
    List<CharClassification> convertAllToCharacters(Layout layout){
     return map((c)=>switch(c){
       Keycode k => switch(layout.characterFor(k)){
@@ -73,54 +127,65 @@ List<CharClassification> convertAllToKeycodes(Layout layout) {
   }
 }
 
-class ChordSpecGroup extends ChordSpec{
-
-  ChordSpecGroup( {required super.chord, required super.output}):super._();
-
-  late ChordHash hashTag = ChordHash.fromChord(_chord);
-
-  movedToGroup(ChordHash? groupHash){
-    return null;
-  }
-
-}
-class ChordSpecGroupMember extends ChordSpec{
-
-  ChordSpecGroupMember( {required super.chord, required super.output}):super._();
-
-  late ChordHash groupTag = ChordHash.fromChordStart(_chord);
-
-  movedToGroup(ChordHash? groupHash){
-    if(groupHash == null) return ChordSpecBase(chord: ChordHash.cleanChordStart(chord), output: output);
-    var newChord = ChordHash.cleanChordStart(chord);
-    for(var (i,c) in groupHash.asList.indexed){
-      newChord[i] = CharClassification.parse(c);
-    }
-    return ChordSpecGroupMember(chord: newChord, output: output);
-  }
-}
-
-class ChordSpecGroupAndMember extends ChordSpecGroupMember implements ChordSpecGroup {
-
-  late ChordHash hashTag = ChordHash.fromChord(_chord);
-
-  ChordSpecGroupAndMember({required super.chord, required super.output});
-
-  movedToGroup(ChordHash? groupHash){
-    return null;
-  }
-}
-
+/// A chord that is not part of a library except the base library
 class ChordSpecBase extends ChordSpec{
 
   ChordSpecBase( {required super.chord, required super.output}):super._();
 
-  movedToGroup(ChordHash? groupHash){
-    if(groupHash == null) return ChordSpecBase(chord: chord, output: output);
+  movedToGroup(ChordSpecLibrary? group){
+    if(group == null) return ChordSpecBase(chord: chord, output: output);
     var newChord = chord;
-    for(var (i,c) in groupHash.asList.indexed){
+    for(var (i,c) in group.hashTag.asList.indexed){
       newChord[i] = CharClassification.parse(c);
     }
-    return ChordSpecGroupMember(chord: chord, output: output);
+    return ChordSpecLibraryMember(chord: chord, output: output, parentNames: []);
+  }
+}
+
+/// A chord that is a library
+class ChordSpecLibrary extends ChordSpec{
+
+  ChordSpecLibrary( {required super.chord, required super.output}):super._();
+
+  late ChordHash hashTag = ChordHash.fromChord(_chord);
+
+  movedToGroup(ChordSpecLibrary? groupHash){
+    return null;
+  }
+
+}
+
+/// A chord that is a member of a library
+class ChordSpecLibraryMember extends ChordSpec{
+
+  ChordSpecLibraryMember( {required super.chord, required super.output, required this.parentNames}):super._();
+
+  final List<List<CharClassification>> parentNames;
+  late ChordHash groupTag = ChordHash.fromChordStart(_chord);
+
+  movedToGroup(ChordSpecLibrary? group){
+    if(group == null) return ChordSpecBase(chord: ChordHash.cleanChordStart(chord), output: output);
+    var newChord = ChordHash.cleanChordStart(chord);
+    for(var (i,c) in group.hashTag.asList.indexed){
+      newChord[i] = CharClassification.parse(c);
+    }
+    return switch(group){
+      ChordSpecLibraryMember(parentNames:var libParents, chord:var libName) => 
+        ChordSpecLibraryMember(chord: newChord, output: output, parentNames: [...libParents,libName]),
+      ChordSpecLibrary(chord:var libName) => 
+        ChordSpecLibraryMember(chord: newChord, output: output, parentNames: [libName]),
+    };
+  }
+}
+
+/// A chord that is a member of a library and also a library in itself
+class ChordSpecLibraryAndMember extends ChordSpecLibraryMember implements ChordSpecLibrary {
+
+  late ChordHash hashTag = ChordHash.fromChord(_chord);
+
+  ChordSpecLibraryAndMember({required super.chord, required super.output, required super.parentNames});
+
+  movedToGroup(ChordSpecLibrary? group){
+    return null;
   }
 }

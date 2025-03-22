@@ -1,4 +1,3 @@
-
 import 'package:charachanger/chord_tab.dart';
 
 import 'groupings_repo.dart';
@@ -10,14 +9,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../dynamic_libraries/chord_spec.dart';
 import '../model/classification.dart';
-import '../typedefs.dart';
+import '../grouping.dart';
 
 part 'groupings_state.dart';
 
 class GroupingsCubit extends Cubit<GroupingsState> {
-  GroupingsCubit({required Layout layout, required Grouping grouping, required GroupingsRepo repo}) : super(
-      NoChords(layout: layout, grouping: grouping)
-  ){
+  GroupingsCubit({required Layout layout, required Grouping grouping, required GroupingsRepo repo})
+      : super(NoChords(layout: layout, grouping: grouping)) {
 
     repo.currentGroupingStream.listen((g){
         var currentTabs = [
@@ -32,8 +30,8 @@ class GroupingsCubit extends Cubit<GroupingsState> {
     });
     repo.selectedGroupStream.listen((library){
       emit(switch(state){
-        NoChords n => n.toEmptyGrouping().copy(currentGroup: library),
-        HasGrouping g => g.copy(currentGroup: library),
+        NoChords n => n.toEmptyGrouping().copy(currentLibrary: library),
+        HasGrouping g => g.copy(currentLibrary: library),
       });
       repo.createGroupings(library, state.grouping, state.layout);
     });

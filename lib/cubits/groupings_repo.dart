@@ -12,6 +12,7 @@ import 'package:rxdart/rxdart.dart';
 
 import '../model/backup_file.dart';
 import '../model/chord_grouping.dart';
+import '../grouping.dart';
 
 class GroupingsRepo {
   BackupFile? openedFile;
@@ -25,9 +26,9 @@ class GroupingsRepo {
   late Stream<Library> selectedGroupStream = _selectedGroupStream.stream;
   late Library selectedGroup;
 
-  BehaviorSubject<List<({ChordHash hash,List<CharClassification> name})>> _libraryNamesStream = BehaviorSubject();
-  late Stream<List<({ChordHash hash,List<CharClassification> name})>> libraryNamesStream = _libraryNamesStream.stream;
-  late List<({ChordHash hash,List<CharClassification> name})> libraryNames;
+  BehaviorSubject<List<ChordSpecLibrary>> _libraryNamesStream = BehaviorSubject();
+  late Stream<List<ChordSpecLibrary>> libraryNamesStream = _libraryNamesStream.stream;
+  late List<ChordSpecLibrary> libraryNames;
 
   Map<ChordHash?, Library> groups = {};
 
@@ -78,35 +79,34 @@ class GroupingsRepo {
     groups[null] =
         BaseLibrary(specs: [
           ... specs.whereType<ChordSpecBase>(),
-          ... specs.whereType<ChordSpecGroup>(),
+          ... specs.whereType<ChordSpecLibrary>(),
         ]);
 
-    for(var group in specs.whereType<ChordSpecGroup>()){
+    for(var group in specs.whereType<ChordSpecLibrary>()){
       groups[group.hashTag] =
           DynamicLibrary(
               tag: group.hashTag,
               name: group.chord,
               specs: [
                 ... specs
-                    .whereType<ChordSpecGroupMember>()
+                    .whereType<ChordSpecLibraryMember>()
                     .where((e)=>e.groupTag == group.hashTag),
               ]
           );
     }
     libraryNames = [
-      for(var group in specs.whereType<ChordSpecGroup>())
-        (hash: group.hashTag, name: group.chord)
+      ...specs.whereType<ChordSpecLibrary>()
     ];
     _libraryNamesStream.add(libraryNames);
   }
 
-  Future<void> selectLibrary(ChordHash? library) async {
-    selectedGroup = groups[library]!;
+  Future<void> selectLibrary(ChordSpecLibrary? library) async {
+    selectedGroup = groups[library?.hashTag]!;
     _selectedGroupStream.add(selectedGroup);
   }
 
 /// Set the group of the given specs to the given group
-  void setGroup(List<ChordSpec> specs, ChordHash? group) {
+  void setLibraryFor(List<ChordSpec> specs, ChordSpecLibrary? group) {
     specs.forEach((spec) {
       switch (spec.movedToGroup(group)) {
         case null:
@@ -123,7 +123,7 @@ class GroupingsRepo {
   }
 
 /// Copy the given specs to the given group
-  void copyToGroup(ChordSpec spec, ChordHash? group){
+  void copyToGroup(ChordSpec spec, ChordSpecLibrary? group){
     switch(spec.movedToGroup(group)){
       case null: 
         print("Would've removed from group");
@@ -139,35 +139,32 @@ class GroupingsRepo {
 
 
 /// (re)create the groupings of the chords in the current library
-  Future<void> createGroupings(Library library,
-      CharClassification Function(ChordSpec, Layout) grouping,
+  Future<void> createGroupings(
+      Library library,
+      Grouping grouping,
       Layout layout,
       ) async {
 
     // Sort the groups depending on the current keyboard layout
-    var chordGroups = [
-      ...library.specs
-          .groupListsBy((c) => grouping(ChordSpec(chord: c.chord, output: c.output),layout))
-          .entries.sortedBy((e) => e.key)
-    ];
+    var chordGroups = grouping.classifyLibrary(library, layout);
 
     var acc = <ChordGrouping>[];
     var currentSpecs = <ChordSpec>[];
     var currentChars = <CharClassification>[];
 
-    for(var MapEntry<CharClassification,List<ChordSpec>>(key: groupChar,value: groupSpecs) in chordGroups ??[]) {
-      if(currentSpecs.length > 10 || ( groupSpecs.length > 10 && currentChars.isNotEmpty )){
-        acc.add(ChordGrouping(initials: currentChars , chordSpecs: currentSpecs));
-        currentSpecs = groupSpecs;
-        currentChars = <CharClassification>[groupChar];
+    for (var g in chordGroups) {
+      if (currentSpecs.length > 10 || (g.chords.length > 10 && currentChars.isNotEmpty)) {
+        acc.add(ChordGrouping(initials: currentChars, chordSpecs: currentSpecs));
+        currentSpecs = g.chords;
+        currentChars = <CharClassification>[g.classification];
       } else {
-        currentChars.add(groupChar);
-        currentSpecs+=groupSpecs;
+        currentChars.add(g.classification);
+        currentSpecs += g.chords;
       }
-      print("$currentChars $groupChar");
+      print("$currentChars ${g.classification}");
     }
-    if(currentChars.isNotEmpty)
-      acc.add(ChordGrouping(initials: currentChars , chordSpecs: currentSpecs));
+    if (currentChars.isNotEmpty)
+      acc.add(ChordGrouping(initials: currentChars, chordSpecs: currentSpecs));
 
     _currentGroupingStream.add(GroupingState(chordGroupings: acc));
   }

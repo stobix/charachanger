@@ -26,36 +26,36 @@ class ChordLibrariesBar extends StatelessWidget {
                         (group) => DragTarget<List<ChordSpec>>(
                           onWillAcceptWithDetails: (details) => details.data.every((chord) => switch (chord) { 
                             //
-                            ChordSpecGroup() => false, 
-                            ChordSpecGroupMember(:var groupTag) => groupTag != group.hash, 
+                            ChordSpecLibrary() => false, 
+                            ChordSpecLibraryMember(:var groupTag) => groupTag != group.hashTag, 
                             ChordSpecBase() => true 
                             }),
                           onAcceptWithDetails: (details) {
-                            context.read<GroupingsRepo>().setGroup(details.data, group.hash);
+                            context.read<GroupingsRepo>().setLibraryFor(details.data, group);
                           },
                           builder: (context, candidate, rejected) => ActionChip.elevated(
                             label: Row(children: [
-                              for (var (j, c) in group.name.indexed)
+                              for (var (j, c) in group.chord.indexed)
                                 CharButton(
                                   layout: state.layout,
                                   c: c,
-                                  charToKey: (char) => context.read<GroupingsRepo>().selectLibrary(group.hash),
-                                  keyToChar: (key) => context.read<GroupingsRepo>().selectLibrary(group.hash),
+                                  charToKey: (char) => context.read<GroupingsRepo>().selectLibrary(group),
+                                  keyToChar: (key) => context.read<GroupingsRepo>().selectLibrary(group),
                                 ),
                             ]),
-                            onPressed: () => context.read<GroupingsRepo>().selectLibrary(group.hash),
+                            onPressed: () => context.read<GroupingsRepo>().selectLibrary(group),
                           ),
                         ),
                       ),
                       DragTarget<List<ChordSpec>>(
                         onWillAcceptWithDetails: (details) => details.data.every((chord) => switch (chord) {
                               // No subgroups for now.
-                              ChordSpecGroup() => false,
-                              ChordSpecGroupMember() => true,
+                              ChordSpecLibrary() => false,
+                              ChordSpecLibraryMember() => true,
                               ChordSpecBase() => false
                             }),
                         onAcceptWithDetails: (details) {
-                          context.read<GroupingsRepo>().setGroup(details.data, null);
+                          context.read<GroupingsRepo>().setLibraryFor(details.data, null);
                         },
                         builder: (context, candidate, rejected) => ActionChip.elevated(
                           label: Text("None"),

@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../model/groupings.dart';
-import '../typedefs.dart';
+import '../grouping.dart';
 import '../model/backup_file.dart';
 import '../model/layout.dart';
 import 'char_button.dart';
@@ -31,7 +31,7 @@ class ButtonMenu extends StatelessWidget {
             NoChords() => [],
             // TODO: Handle this case.
             HasGrouping g => [
-              if(g.currentGroup case DynamicLibrary(:var name) )
+              if(g.currentLibrary case DynamicLibrary(:var name) )
                 Row(
                     children: [
                       for(var c in name)

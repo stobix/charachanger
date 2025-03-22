@@ -44,8 +44,8 @@ class _ChordViewState extends State<ChordView> {
         child: IntrinsicWidth(
           child: Card(
             color: switch (widget.spec) {
-              ChordSpecGroup() => Colors.orange,
-              ChordSpecGroupMember() => Colors.deepPurple,
+              ChordSpecLibrary() => Colors.orange,
+              ChordSpecLibraryMember() => Colors.deepPurple,
               ChordSpecBase() => null,
             },
             child: Row(
