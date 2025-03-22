@@ -1,8 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:charachanger/chord_tab.dart';
 import 'package:charachanger/cubits/groupings_repo.dart';
-import 'package:charachanger/grouping.dart';
-import 'package:charachanger/model/groupings.dart';
 
 class TabState {
   final int selectedIndex;

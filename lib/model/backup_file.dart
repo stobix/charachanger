@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'package:charachanger/grouping.dart';
-
 import 'package:collection/collection.dart';
 import '../dynamic_libraries/chord_spec.dart';
 import '../hashing.dart';
@@ -131,6 +129,7 @@ class LayoutBackupFile extends BackupFile {
 }
 
 List<ChordSpec> chordsFromList(List chords) {
+  print("kör chordsFromList");
   // Just some mandatory type juggling
   List<List<List<int>>> x = [
     for(var l in chords.whereType<List>())
@@ -157,43 +156,58 @@ List<ChordSpec> chordsFromList(List chords) {
         ],
       )
   ];
+
   var topLevelLibraries = [
     ...firstPass.whereType<ChordSpecLibraryFirstPass>()
     .where((element) => element is! ChordSpecLibraryMemberFirstPass)
    ];
+   print("basbibliotek: $topLevelLibraries");
   var topLevelMembers = firstPass.whereType<ChordSpecBaseFirstPass>();
   // All these need to be assigned their parentNames
   var lowerLevelMembers = firstPass.whereType<ChordSpecLibraryMemberFirstPass>()
     .groupSetsBy((element) => element.groupTag);
+  print("potentiella bibliotek: $lowerLevelMembers");
   
-  assignNames(topLevelLibraries, lowerLevelMembers);
+  var assigned = assignNames(topLevelLibraries, lowerLevelMembers);
 
-return [
-  ...topLevelLibraries.map((e) => e.finalize()),
-  ...topLevelMembers.map((e) => e.finalize()),
-  ...lowerLevelMembers.values.expand((e) => e.map((e) => e.finalize())),
-  ];
+  var finalizedTobLevelLibraries = [ ...topLevelLibraries.map((e) => e.finalize())];
+  var finalizedTopLevelMembers = [...topLevelMembers.map((e) => e.finalize())];
+var finalizedLowerLevelMembers = [...assigned.map((e) => e.finalize())];
+return[
+  ...finalizedTobLevelLibraries,
+  ...finalizedTopLevelMembers,
+  ...finalizedLowerLevelMembers,
+];
 }
 
-assignNames(List<ChordSpecLibraryFirstPass> parents, 
+List<ChordSpecLibraryMemberFirstPass> assignNames(List<ChordSpecLibraryFirstPass> parents, 
   Map<ChordHash, Set<ChordSpecLibraryMemberFirstPass>> potentialMembers) {
   var newParents = <ChordSpecLibraryFirstPass>[];
+  var assigned = <ChordSpecLibraryMemberFirstPass>[];
   for (var p in parents) {
-    var members = potentialMembers[p.hashTag];
-    // Libraries can be empty
-    if (members == null) continue;
+    potentialMembers.update(p.hashTag, (members){
     var parentNames = switch (p) {
       // Sublibaries have parents
       ChordSpecLibraryMemberFirstPass(:var chord, :var parentNames) => [...parentNames, chord],
       // Top level libraries have no parents
       ChordSpecLibraryFirstPass(:var chord) => [chord],
     };
-    members.map((e) => e.parentNames = parentNames);
     newParents.addAll(members.whereType<ChordSpecLibraryFirstPass>());
+    var newAssigned = {
+      ... members.map((e) {
+      print("Assigning parentNames $parentNames to $e, som är av typen ${e.runtimeType}");
+      return e..parentNames = parentNames;
+    })};
+    assigned.addAll(newAssigned);
+    return newAssigned;
+    }, ifAbsent: () => {}
+    );
   }
-  // If we got some new libraries with parentNames, we need to assign their children
   if (newParents.isNotEmpty) {
-    assignNames(newParents, potentialMembers);
-  }
+  // If we got some new libraries with parentNames, we need to assign their children
+    return [...assigned ,... assignNames(newParents, potentialMembers) ];
+  } else {
   // otherwise we're done
+    return assigned;
+  }
 }

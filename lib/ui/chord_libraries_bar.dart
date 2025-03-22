@@ -4,6 +4,7 @@ import 'package:charachanger/dynamic_libraries/chord_spec.dart';
 import 'package:charachanger/ui/char_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+// ignore: unused_import
 import 'package:collection/collection.dart';
 
 class ChordLibrariesBar extends StatelessWidget {
@@ -20,12 +21,12 @@ class ChordLibrariesBar extends StatelessWidget {
       child: BlocBuilder<GroupingsCubit, GroupingsState>(
           builder: (context, state) => switch (state) {
                 NoChords() => Container(),
-                HasGrouping(:var libraryNames) => Row(
+                HasGrouping(:var libraryNames) => Wrap(
+                  
                     children: [
                       ...libraryNames.map(
                         (group) => DragTarget<List<ChordSpec>>(
                           onWillAcceptWithDetails: (details) => details.data.every((chord) => switch (chord) { 
-                            //
                             ChordSpecLibrary() => false, 
                             ChordSpecLibraryMember(:var groupTag) => groupTag != group.hashTag, 
                             ChordSpecBase() => true 
@@ -34,7 +35,9 @@ class ChordLibrariesBar extends StatelessWidget {
                             context.read<GroupingsRepo>().setLibraryFor(details.data, group);
                           },
                           builder: (context, candidate, rejected) => ActionChip.elevated(
-                            label: Row(children: [
+                            label: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
                               for (var (j, c) in group.chord.indexed)
                                 CharButton(
                                   layout: state.layout,
@@ -49,7 +52,6 @@ class ChordLibrariesBar extends StatelessWidget {
                       ),
                       DragTarget<List<ChordSpec>>(
                         onWillAcceptWithDetails: (details) => details.data.every((chord) => switch (chord) {
-                              // No subgroups for now.
                               ChordSpecLibrary() => false,
                               ChordSpecLibraryMember() => true,
                               ChordSpecBase() => false

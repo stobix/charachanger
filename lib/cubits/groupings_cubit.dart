@@ -2,13 +2,11 @@ import 'package:charachanger/chord_tab.dart';
 
 import 'groupings_repo.dart';
 import '../dynamic_libraries/chord_group.dart';
-import '../hashing.dart';
 import '../model/layout.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../dynamic_libraries/chord_spec.dart';
-import '../model/classification.dart';
 import '../grouping.dart';
 
 part 'groupings_state.dart';

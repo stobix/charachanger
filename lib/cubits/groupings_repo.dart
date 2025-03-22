@@ -30,7 +30,7 @@ class GroupingsRepo {
   late Stream<List<ChordSpecLibrary>> libraryNamesStream = _libraryNamesStream.stream;
   late List<ChordSpecLibrary> libraryNames;
 
-  Map<ChordHash?, Library> groups = {};
+  Map<ChordHash?, Library> libraryMap = {};
 
   Future<void> loadFile(File file) async{
     var contents = file.readAsStringSync();
@@ -41,7 +41,7 @@ class GroupingsRepo {
   }
 
   Future<void> saveFile(File saveTo) async {
-    openedFile?.chordList = groups.values.expand((e) => e.specs).toList();
+    openedFile?.chordList = libraryMap.values.expand((e) => e.specs).toList();
     switch (openedFile?.toJson()) {
       case null:
         print("Nothing to save");
@@ -76,22 +76,19 @@ class GroupingsRepo {
   }
 
   Future<void> populateLibraries(List<ChordSpec> specs) async {
-    groups[null] =
+    libraryMap[null] =
         BaseLibrary(specs: [
           ... specs.whereType<ChordSpecBase>(),
-          ... specs.whereType<ChordSpecLibrary>(),
+          ... specs.whereType<ChordSpecLibrary>().whereNot((e) => e is ChordSpecLibraryMember )
         ]);
 
     for(var group in specs.whereType<ChordSpecLibrary>()){
-      groups[group.hashTag] =
+      var children = specs.whereType<ChordSpecLibraryMember>().where((e)=>e.isInGroup(group));
+      libraryMap[group.hashTag] =
           DynamicLibrary(
               tag: group.hashTag,
               name: group.chord,
-              specs: [
-                ... specs
-                    .whereType<ChordSpecLibraryMember>()
-                    .where((e)=>e.groupTag == group.hashTag),
-              ]
+              specs: [ ...children ],
           );
     }
     libraryNames = [
@@ -101,7 +98,7 @@ class GroupingsRepo {
   }
 
   Future<void> selectLibrary(ChordSpecLibrary? library) async {
-    selectedGroup = groups[library?.hashTag]!;
+    selectedGroup = libraryMap[library?.hashTag]!;
     _selectedGroupStream.add(selectedGroup);
   }
 
@@ -115,7 +112,7 @@ class GroupingsRepo {
         case var newSpec:
           print("Changing from ${spec.chord} to ${newSpec.chord}");
           selectedGroup.specs.remove(spec);
-          groups[group]!.specs.add(newSpec);
+          libraryMap[group]!.specs.add(newSpec);
           _selectedGroupStream.add(selectedGroup);
       }
     });
@@ -130,7 +127,7 @@ class GroupingsRepo {
       break;
       case var newSpec:
         print("Changing from ${spec.chord} to ${newSpec.chord}");
-        groups[group]!.specs.add(newSpec);
+        libraryMap[group]!.specs.add(newSpec);
         // TODO uppdatera _currentGroupingStream så att den speglar ändringen
     }
     ;

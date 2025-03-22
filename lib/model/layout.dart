@@ -13,7 +13,7 @@ abstract class Layout with EquatableMixin {
   const Layout();
   String get name;
   Character characterFor(Keycode k) => switch(k.value){
-    -1 => UnmappedCharacter(value: -1, char: ""),
+    null => UnmappedCharacter(value: null, char: ""),
     int value => tryRunning(
             () =>
             (

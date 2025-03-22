@@ -7,14 +7,14 @@ sealed class CharClassification with EquatableMixin implements Comparable<CharCl
   @override
   int compareTo(CharClassification other) =>
   switch((this.value, other.value)){
-    (-1, -1) => 0,
-    (-1, _) => -1,
-    (_, -1) => 1,
+    (null, null) => 0,
+    (null, _) => -1,
+    (_, null) => 1,
     (int a,int b) => a.compareTo(b),
   };
 
   // Need this this to always be a number for simplicity's sake, so negative numbers are "absent" instead of null being "absent".
-  final int value;
+  final int? value;
 
   CharClassification({required this.value});
 

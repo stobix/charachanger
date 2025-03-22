@@ -1,34 +1,35 @@
 import 'package:charachanger/model/layout.dart';
+import 'package:equatable/equatable.dart';
 
 import '../hashing.dart';
 import '../model/classification.dart';
 
 
-sealed class ChordSpecFirstPass {
-  List<CharClassification> _chord;
+sealed class ChordSpecFirstPass with EquatableMixin{
+  List<CharClassification> chord;
   List<CharClassification> output;
 
-  late List<CharClassification> chord = ChordHash.cleanChordStart(_chord);
-
-  ChordSpecFirstPass._({required List<CharClassification> chord, required this.output}): _chord = chord;
+  ChordSpecFirstPass({required this.chord, required this.output});
 
   ChordSpec finalize();
 }
 
 class ChordSpecBaseFirstPass extends ChordSpecFirstPass{
+  get props => [chord, output];
 
-  ChordSpecBaseFirstPass( {required super.chord, required super.output}):super._();
+  ChordSpecBaseFirstPass( {required super.chord, required super.output}):super();
 
   finalize() => ChordSpecBase(chord: chord, output: output);
 
 
 }
 
-class ChordSpecLibraryFirstPass extends ChordSpecFirstPass{
+class ChordSpecLibraryFirstPass extends ChordSpecFirstPass with EquatableMixin{
+  get props => [chord, output];
 
-  ChordSpecLibraryFirstPass( {required super.chord, required super.output}):super._();
+  ChordSpecLibraryFirstPass( {required super.chord, required super.output}):super();
 
-  late ChordHash hashTag = ChordHash.fromChord(_chord);
+  late ChordHash hashTag = ChordHash.fromChord(chord);
 
   ChordSpec finalize() => ChordSpecLibrary(chord: chord, output: output);
 
@@ -36,19 +37,21 @@ class ChordSpecLibraryFirstPass extends ChordSpecFirstPass{
 
 class ChordSpecLibraryMemberFirstPass extends ChordSpecFirstPass{
 
-  ChordSpecLibraryMemberFirstPass( {required super.chord, required super.output, required this.parentNames}):super._();
+  get props => [chord, output, parentNames];
+  ChordSpecLibraryMemberFirstPass( {required super.chord, required super.output, required this.parentNames}):super();
 
   List<List<CharClassification>> parentNames;
-  late ChordHash groupTag = ChordHash.fromChordStart(_chord);
+  late ChordHash groupTag = ChordHash.fromChordStart(chord);
 
   ChordSpec finalize() => ChordSpecLibraryMember(chord: chord, output: output, parentNames: parentNames);
 }
 
 class ChordSpecLibraryAndMemberFirstPass extends ChordSpecLibraryMemberFirstPass implements ChordSpecLibraryFirstPass {
+  get props => [chord, output, parentNames];
 
-  late ChordHash hashTag = ChordHash.fromChord(_chord);
+  late ChordHash hashTag = ChordHash.fromChord(chord);
 
-  ChordSpecLibraryAndMemberFirstPass({required super.chord, required super.output, super.parentNames = const []});
+  ChordSpecLibraryAndMemberFirstPass({required super.chord, required super.output, required super.parentNames});
 
   ChordSpec finalize() => ChordSpecLibraryAndMember(chord: chord, output: output, parentNames: parentNames);
 }
@@ -67,9 +70,9 @@ sealed class ChordSpec {
     var isGroup = output.any((CharClassification e) => e.value == 558);
 
     var isGrouped = chord.first.value != 0;
-    if(isGroup && isGrouped) return ChordSpecLibraryAndMemberFirstPass(chord: chord, output: output);
+    if(isGroup && isGrouped) return ChordSpecLibraryAndMemberFirstPass(chord: chord, output: output,parentNames: []);
     if(isGroup)return ChordSpecLibraryFirstPass(chord: chord, output: output);
-    if(isGrouped) return ChordSpecLibraryFirstPass(chord: chord, output: output);
+    if(isGrouped) return ChordSpecLibraryMemberFirstPass(chord: chord, output: output, parentNames: []);
 
     return ChordSpecBaseFirstPass(chord: chord, output: output);
   }
@@ -162,6 +165,10 @@ class ChordSpecLibraryMember extends ChordSpec{
 
   final List<List<CharClassification>> parentNames;
   late ChordHash groupTag = ChordHash.fromChordStart(_chord);
+
+  bool isInGroup(ChordSpecLibrary group){
+    return group.hashTag == groupTag;
+  }
 
   movedToGroup(ChordSpecLibrary? group){
     if(group == null) return ChordSpecBase(chord: ChordHash.cleanChordStart(chord), output: output);

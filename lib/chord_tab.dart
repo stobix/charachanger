@@ -8,5 +8,11 @@ class ChordTab with EquatableMixin{
   List<CharClassification> tab;
   List<ChordSpec> chordSpecs;
 
+  String get tabString => tab.map(
+    (c) => switch(c){
+      Character(char: var char) => char,
+      _ => "?"
+    }).join();
+
   ChordTab({required this.tab, required this.chordSpecs});
 }
