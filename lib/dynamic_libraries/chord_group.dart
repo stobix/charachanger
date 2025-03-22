@@ -12,6 +12,7 @@ class BaseLibrary extends Library{
 
   BaseLibrary({required super.specs});
 }
+
 class DynamicLibrary extends Library {
   final ChordHash tag;
   final List<CharClassification> name;

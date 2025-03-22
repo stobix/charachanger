@@ -34,7 +34,8 @@ class CharaChanger extends StatelessWidget {
             ),
           ),
           BlocProvider(
-            create: (context) => TabCubit(groupingsRepo: context.read<GroupingsRepo>()),
+            create: (context) => TabCubit(
+              groupingsRepo: context.read<GroupingsRepo>()),
           ),
         ],
         child: MaterialApp(
@@ -87,75 +88,102 @@ class _CharaChangerScreenState extends State<CharaChangerScreen> with TickerProv
       onKey: _handleKeyEvent,
       child: BlocBuilder<GroupingsCubit, GroupingsState>(
         builder: (context, state) {
-          return BlocBuilder<TabCubit, TabState>(builder: (context, tabstate) {
-            var tablen = switch (state) {
-              NoChords() => 0,
-              HasGrouping() => state.chordTabs.length,
-            };
-            var index = switch (tablen) {
-              0 => 0,
-              _ => tabstate.selectedIndex,
-            };
-            print("len: $tablen");
-            final tabcontroller = TabController(
-              initialIndex: index,
-              length: tablen,
-              vsync: this,
-            );
-
-            return Scaffold(
-              appBar: AppBar(
-                backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-                title: Text(widget.title),
-                actions: [ButtonMenu()],
-              ),
-              body: Column(
-                children: [
-                  buildChordsBody(tabcontroller), 
-                  ChordLibrariesBar(
-                    shouldCopy: isCtrlPressed,
-                  )
-                ],
-              ),
-            );
-          });
+          return BlocBuilder<TabCubit, TabState>(
+            builder: (context, tabstate) {
+              return Scaffold(
+                appBar: AppBar(
+                  backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+                  title: Text(widget.title),
+                  actions: [ButtonMenu()],
+                ),
+                body: Column(
+                  children: [
+                    TabManager(
+                      tabState: tabstate,
+                      groupingsState: state,
+                      vsync: this,
+                      isCtrlPressed: isCtrlPressed,
+                    ),
+                    ChordLibrariesBar(
+                      shouldCopy: isCtrlPressed,
+                    ),
+                  ],
+                ),
+              );
+            },
+          );
         },
       ),
     );
   }
+}
 
-  Widget buildChordsBody(TabController tabcontroller) {
-    return Flexible(
-      flex: 10,
-      child: NestedScrollView(
-        headerSliverBuilder: (_, __) => [
-          BlocBuilder<GroupingsCubit, GroupingsState>(
-            builder: (context, state) => BlocBuilder<TabCubit, TabState>(
-              builder: (context, tabState) => SliverAppBar(
-                pinned: true,
-                floating: true,
-                expandedHeight: kToolbarHeight,
-                bottom: switch (state) {
-                  NoChords() => null,
-                  HasGrouping() => TabBar(
-                    controller: tabcontroller,
-                    isScrollable: true,
-                    tabs: [
-                      ...tabState.tabs.map((tab) => TabHeader(layout: state.layout, cs: tab.tab)),
-                    ],
-                    onTap: (index) {
-                      context.read<TabCubit>().selectTab(index);
+class TabManager extends StatelessWidget {
+  final TabState tabState;
+  final GroupingsState groupingsState;
+  final TickerProvider vsync;
+  final bool isCtrlPressed;
+
+  const TabManager({
+    super.key,
+    required this.tabState,
+    required this.groupingsState,
+    required this.vsync, 
+    required this.isCtrlPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tablen = switch (groupingsState) {
+      NoChords() => 0,
+      HasGrouping(:var chordTabs) => chordTabs.length,
+    };
+    final index = switch (tablen) {
+      0 => 0,
+      _ => tabState.selectedIndex,
+    };
+
+    final tabcontroller = TabController(
+      initialIndex: index,
+      length: tablen,
+      vsync: vsync,
+    );
+
+    return Column(
+      children: [
+        Flexible(
+          flex: 10,
+          child: NestedScrollView(
+            headerSliverBuilder: (_, __) => [
+              BlocBuilder<GroupingsCubit, GroupingsState>(
+                builder: (context, state) => BlocBuilder<TabCubit, TabState>(
+                  builder: (context, tabState) => SliverAppBar(
+                    pinned: true,
+                    floating: true,
+                    expandedHeight: kToolbarHeight,
+                    bottom: switch (state) {
+                      NoChords() => null,
+                      HasGrouping() => TabBar(
+                        controller: tabcontroller,
+                        isScrollable: true,
+                        tabs: [
+                          ...tabState.tabs.map((tab) => TabHeader(layout: state.layout, cs: tab.tab)),
+                        ],
+                        onTap: (index) {
+                          context.read<TabCubit>().selectTab(index);
+                        },
+                      ),
                     },
                   ),
-                },
-              ),
+                ),
+              )
+            ],
+            body: BlocBuilder<GroupingsCubit, GroupingsState>(
+              builder: (context, state) => buildChordsView(state, tabcontroller),
             ),
-          )
-        ],
-        body: BlocBuilder<GroupingsCubit, GroupingsState>(
-          builder: (context, state) => buildChordsView(state, tabcontroller),
+          ),
         ),
-      ),
+      ],
     );
   }
 
@@ -171,13 +199,13 @@ class _CharaChangerScreenState extends State<CharaChangerScreen> with TickerProv
                 constraints: BoxConstraints(maxHeight: constraints.maxHeight),
                 child: SingleChildScrollView(
                   child: Wrap(
-                    spacing: 8.0, // Space between tiles
-                    runSpacing: 8.0, // Space between rows
+                    spacing: 8.0,
+                    runSpacing: 8.0,
                     children: [
                       for (var chordSpec in group.chordSpecs)
                         Container(
                           child: Draggable(
-                            data: chordSpec,
+                            data: [chordSpec],
                             feedback: ChordView(spec: chordSpec, layout: state.layout),
                             childWhenDragging: isCtrlPressed
                                 ? ChordView(spec: chordSpec, layout: state.layout)

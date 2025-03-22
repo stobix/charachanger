@@ -105,21 +105,24 @@ class GroupingsRepo {
     _selectedGroupStream.add(selectedGroup);
   }
 
-  void setGroup(ChordSpec spec, ChordHash? group){
-    switch(spec.movedToGroup(group)){
-      case null: 
-        print("Would've removed from group");
-      break;
-      case var newSpec:
-        print("Changing from ${spec.chord} to ${newSpec.chord}");
-        selectedGroup.specs.remove(spec);
-        groups[group]!.specs.add(newSpec);
-        _selectedGroupStream.add(selectedGroup);
-    }
-    ;
+/// Set the group of the given specs to the given group
+  void setGroup(List<ChordSpec> specs, ChordHash? group) {
+    specs.forEach((spec) {
+      switch (spec.movedToGroup(group)) {
+        case null:
+          print("Would've removed from group");
+          break;
+        case var newSpec:
+          print("Changing from ${spec.chord} to ${newSpec.chord}");
+          selectedGroup.specs.remove(spec);
+          groups[group]!.specs.add(newSpec);
+          _selectedGroupStream.add(selectedGroup);
+      }
+    });
     print("Would've changed groups");
   }
 
+/// Copy the given specs to the given group
   void copyToGroup(ChordSpec spec, ChordHash? group){
     switch(spec.movedToGroup(group)){
       case null: 
@@ -135,6 +138,7 @@ class GroupingsRepo {
   }
 
 
+/// (re)create the groupings of the chords in the current library
   Future<void> createGroupings(Library library,
       CharClassification Function(ChordSpec, Layout) grouping,
       Layout layout,
@@ -170,6 +174,7 @@ class GroupingsRepo {
 
 }
 
+/// The current state of the groupings of the chords on the screen with the current layout and library
 class GroupingState {
   final List<ChordGrouping> chordGroupings;
 
