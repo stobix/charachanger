@@ -55,8 +55,8 @@ class ChordLibrariesBar extends StatelessWidget {
                         onWillAcceptWithDetails: (details) => details.data.every((chord) => switch (chord) {
                               ChordSpecLibraryAndMember() => true,
                               ChordSpecLibraryMember() => true,
-                              ChordSpecLibrary() => false,
-                              ChordSpecBase() => false
+                              ChordSpecLibrary() => true,
+                              ChordSpecBase() => true
                             }),
                         onAcceptWithDetails: (details) {
                           context.read<GroupingsRepo>().setLibraryFor(details.data, null);

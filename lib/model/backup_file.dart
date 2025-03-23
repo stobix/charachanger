@@ -79,21 +79,37 @@ class FullBackupFile extends BackupFile {
 class ChordsBackupFile extends BackupFile {
   late var chordsTree;
 
-  ChordsBackupFile.fromJson(Map<String,dynamic> json){
-    var {"chords": List chords, } = json;
+  ChordsBackupFile.fromJson(Map<String, dynamic> json) {
+    var {
+      "chords": List chords,
+    } = json;
     chordsTree = chordsFromList(chords);
   }
 
   get type => "chords";
   get jsonProps => {
-    "chords": <List<List<int>>>[
-      // TODO bygg om hashning
-      //for(var spec in (chordsTree!.getAllLeafData()))
-      //  spec.toJson()
-    ]
-  };
+        "chords": <List<List<int>>>[
+          for (var baseLib in chordsTree!.root.nodes) 
+            ...chordsToJson(baseLib, null),
+            for(var baseChord in chordsTree!.root.leaves)
+              baseChord.leafData.toJson(null),
+        ]
+      };
 
+
+  static List<List<List<int>>> chordsToJson(TreeNode<String, ChordSpecLibrary, ChordSpec> chordsNode, ChordHash? parentHash) {
+    var nodeHash = ChordHash.fromChord(ChordHash.prepend(parentHash, chordsNode.nodeData.chord));
+    var nodeChord = chordsNode.nodeData;
+    return [
+      nodeChord.toJson(parentHash),
+      for (var leaf in chordsNode.leaves) leaf.leafData.toJson(nodeHash),
+      for (var node in chordsNode.nodes) ...chordsToJson(node, nodeHash),
+    ];
+  }
 }
+
+
+
 
 class SettingsBackupFile extends BackupFile {
   get chordsTree => null;

@@ -88,6 +88,12 @@ class ChordHash with EquatableMixin  implements Comparable<ChordHash> {
     hash = listToHash(firstValues);
   }
 
+  static List<CharClassification> prepend(ChordHash? hash, List<CharClassification> chord) {
+    var cleanedChord = cleanChordStart(chord);
+    for (var (i, c) in (hash?.asList ?? []).indexed) cleanedChord[i] = CharClassification.parse(c);
+    return cleanedChord;
+  }
+
   static List<CharClassification> cleanChordStart(List<CharClassification> chord){
     var reachedMidpoint = false;
     var acc = <CharClassification>[];

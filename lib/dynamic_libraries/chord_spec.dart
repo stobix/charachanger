@@ -91,9 +91,10 @@ sealed class ChordSpec {
 
   ChordSpec asMovedToLibrary(ChordSpecLibrary? group);
 
-  List<List<int>> toJson(){
+  List<List<int>> toJson(ChordHash? parentHash){
+    var resultChord = ChordHash.prepend(parentHash, chord);
     return [
-      [ for(final c in _chord)
+      [ for(final c in resultChord)
         c.value ?? 0
       ],
       [ for(final e in output)

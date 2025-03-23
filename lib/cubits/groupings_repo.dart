@@ -50,9 +50,7 @@ class GroupingsRepo {
   }
 
   Future<void> saveFile(File saveTo) async {
-    // TODO
-    /*
-    openedFile?.chordsTree = libraryMap.values.expand((e) => e.specs).toList();
+    openedFile?.chordsTree = libraryMap;
     switch (openedFile?.toJson()) {
       case null:
         print("Nothing to save");
@@ -63,7 +61,6 @@ class GroupingsRepo {
         await saveTo.writeAsString(jsonStr);
         print("Saved to file");
     }
-    */
   }
 
   Future<void> convertAllChordsToKeycodes(Layout layout) async{
@@ -108,17 +105,21 @@ class GroupingsRepo {
         ...node?.nodes.map((e) => e.nodeData) ?? [],
         ...node?.leaves.map((e) => e.leafData) ?? [],
       ];
-      selectedGroup = DynamicLibrary(specs: nodeEntries, name: library.chord);
+      selectedGroup = DynamicLibrary(specs: nodeEntries, name: library.chord, address: library.address);
     }
   }
 
 /// Set the group of the given specs to the given group
   void setLibraryFor(List<ChordSpec> specs, ChordSpecLibrary? library) {
+    var firstSpec = specs.firstOrNull;
+    var oldParent = libraryMap.getNode(firstSpec?.address ?? "root");
     specs.forEach((spec) {
       libraryMap.move(spec.address, library?.address ?? "root");
-      var exists = libraryMap.getNode(library?.address ?? "root");
-      //?.addLeaf(TreeLeaf(address: spec.address, leafData: spec));  
     });
+    // Assume all specs are in the same library. Refresh the library after move.
+    if(oldParent != null) {
+      selectLibrary(oldParent.nodeData);
+    }
   }
 
 /// (shallow) copy the given specs to the given group

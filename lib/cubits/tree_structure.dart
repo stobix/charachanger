@@ -147,8 +147,8 @@ class TreeStructure<AddressType, NodeData, LeafData> {
     targetNode.addLeaf(leaf);
   }
 
-  TreeNode<AddressType, NodeData, LeafData>? getNode(AddressType address) {
-    return root.findNode(address);
+  TreeNode<AddressType, NodeData, LeafData>? getNode(AddressType? address) {
+    return address == null ? root : root.findNode(address);
   }
 
   TreeLeaf<AddressType, LeafData>? getLeaf(AddressType address) {
