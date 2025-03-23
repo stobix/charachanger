@@ -4,12 +4,12 @@ import 'layout.dart';
 import 'grouping.dart';
 
 final groupings = {
-  "chords": Grouping((ChordSpec c, Layout layout) =>
+  "chords": GroupByOrdering((ChordSpec c, Layout layout) =>
       switch (c.chord.firstWhere((c) => c is! ZERO)) {
         Keycode k => layout.characterFor(k),
         var other => other,
       }),
-  "output": Grouping((ChordSpec c, Layout layout) =>
+  "output": GroupByOrdering((ChordSpec c, Layout layout) =>
       switch (c.output.firstWhere((c) => c is! ZERO)) {
         Keycode k => layout.characterFor(k),
         var other => other,

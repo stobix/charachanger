@@ -6,21 +6,20 @@ import 'package:charachanger/model/library.dart';
 import 'package:charachanger/model/chord_spec.dart';
 import 'package:charachanger/model/classification.dart';
 import 'package:charachanger/model/layout.dart';
+import 'package:charachanger/ui/model/chord_tab.dart';
+import 'package:charachanger/ui/model/tab_header.dart';
 import 'package:collection/collection.dart';
 import 'package:rxdart/rxdart.dart';
 
-
 import '../data/backup_file.dart';
-import '../model/chord_grouping.dart';
+import '../ui/model/chord_grouping.dart';
 import '../model/grouping.dart';
 
 class GroupingsRepo {
   BackupFile? openedFile;
 
-  Layout layout = layouts.first;
-
-  BehaviorSubject<GroupingState> _currentGroupingStream = BehaviorSubject();
-  late Stream<GroupingState> currentGroupingStream = _currentGroupingStream.stream;
+  BehaviorSubject<List<ChordTab>> _currentGroupingStream = BehaviorSubject();
+  late Stream<List<ChordTab>> currentGroupingStream = _currentGroupingStream.stream;
 
   BehaviorSubject<Library> _selectedGroupStream = BehaviorSubject();
   late Stream<Library> selectedGroupStream = _selectedGroupStream.stream;
@@ -142,7 +141,7 @@ class GroupingsRepo {
 /// (re)create the groupings of the chords in the current library
   Future<void> createGroupings(
       Library library,
-      Grouping grouping,
+      GroupByOrdering grouping,
       Layout layout,
       ) async {
 
@@ -167,7 +166,16 @@ class GroupingsRepo {
     if (currentChars.isNotEmpty)
       acc.add(ChordGrouping(initials: currentChars, chordSpecs: currentSpecs));
 
-    _currentGroupingStream.add(GroupingState(chordGroupings: acc));
+    _currentGroupingStream.add(
+      [
+        for (var group in acc)
+          ChordTab(
+            tab: group.initials, 
+            chordSpecs: group.chordSpecs,
+            tabHeader: TabHeader(layout: layout, cs: group.initials)
+          )
+      ]
+      );
   }
 
 }

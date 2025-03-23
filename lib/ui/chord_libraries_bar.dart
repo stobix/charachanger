@@ -39,7 +39,7 @@ class ChordLibrariesBar extends StatelessWidget {
                             label: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                              for (var (j, c) in group.chord.indexed)
+                              for (var c in group.chord)
                                 CharButton(
                                   layout: state.layout,
                                   c: c,

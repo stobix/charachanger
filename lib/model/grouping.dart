@@ -9,10 +9,10 @@ import 'package:collection/collection.dart';
 //typedef ChordList = List<ChordSpec>;
 //typedef ChordTab = ({List<Classification> tab, ChordList spec});
 
-class Grouping {
+class GroupByOrdering {
   final CharClassification Function(ChordSpec c, Layout layout) specClassification;
 
-  Grouping(this.specClassification);
+  GroupByOrdering(this.specClassification);
 
   List<({CharClassification classification,List<ChordSpec> chords})> classifyLibrary(Library library, Layout layout) {
       var u = [...library.specs

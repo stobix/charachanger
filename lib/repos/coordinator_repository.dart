@@ -1,0 +1,51 @@
+import 'package:charachanger/repos/groupings_repo.dart';
+import 'package:charachanger/repos/layout_repository.dart';
+import 'package:charachanger/model/layout.dart';
+import 'package:charachanger/repos/grouping_repository.dart';
+
+import '../model/grouping.dart';
+import '../model/library.dart';
+
+class CoordinatorRepository {
+  final GroupingsRepo groupingsRepo;
+  final LayoutRepository layoutRepo;
+  final GroupByRepository groupingRepo;
+
+  Library? _selectedGroup;
+  Layout? _currentLayout;
+  GroupByOrdering? _selectedOrdering;
+
+  CoordinatorRepository({
+    required this.groupingsRepo,
+    required this.layoutRepo,
+    required this.groupingRepo,
+  }) {
+    // Listen to selectedGroupStream and update _selectedGroup
+    groupingsRepo.selectedGroupStream.listen((selectedGroup) {
+      _selectedGroup = selectedGroup;
+      _createGroupings();
+    });
+
+    // Listen to currentLayoutStream and update _currentLayout
+    layoutRepo.currentLayoutStream.listen((currentLayout) {
+      _currentLayout = currentLayout;
+      _createGroupings();
+    });
+
+    // Listen to selectedOrderingStream and update _selectedOrdering
+    groupingRepo.selectedOrderingStream.listen((selectedOrdering) {
+      _selectedOrdering = selectedOrdering;
+      _createGroupings();
+    });
+  }
+
+  void _createGroupings() {
+    if (_selectedGroup != null && _currentLayout != null && _selectedOrdering != null) {
+      groupingsRepo.createGroupings(
+        _selectedGroup!,
+        _selectedOrdering!,
+        _currentLayout!,
+      );
+    }
+  }
+}

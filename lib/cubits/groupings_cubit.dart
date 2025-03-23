@@ -12,14 +12,10 @@ import '../model/grouping.dart';
 part 'groupings_state.dart';
 
 class GroupingsCubit extends Cubit<GroupingsState> {
-  GroupingsCubit({required Layout layout, required Grouping grouping, required GroupingsRepo repo})
+  GroupingsCubit({required Layout layout, required GroupByOrdering grouping, required GroupingsRepo repo})
       : super(NoChords(layout: layout, grouping: grouping)) {
 
-    repo.currentGroupingStream.listen((g){
-        var currentTabs = [
-          for( var group in g.chordGroupings  )
-            ChordTab(tab: group.initials, chordSpecs: group.chordSpecs)
-        ];
+    repo.currentGroupingStream.listen((currentTabs){
         print("tabs: ${currentTabs.length}");
         emit(switch(state){
           NoChords n => n.toEmptyGrouping().copy(chordTabs: currentTabs),
@@ -50,7 +46,7 @@ class GroupingsCubit extends Cubit<GroupingsState> {
     emit(state.withLayout(layout));
 
   }
-  Future<void> setGrouping(Grouping grouping) async {
+  Future<void> setGrouping(GroupByOrdering grouping) async {
     emit(state.withGrouping(grouping));
   }
 

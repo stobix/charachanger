@@ -1,42 +1,31 @@
 import 'package:bloc/bloc.dart';
-import '../ui/model/chord_tab.dart';
 import '../repos/groupings_repo.dart';
 
-class TabState {
+class TabSelectionState {
   final int selectedIndex;
-  final List<ChordTab> tabs;
 
-  TabState({required this.selectedIndex, required this.tabs});
+  TabSelectionState({required this.selectedIndex});
 
-  TabState copyWith({int? selectedIndex, List<ChordTab>? tabs}) {
-    return TabState(
+  TabSelectionState copyWith({int? selectedIndex}) {
+    return TabSelectionState(
       selectedIndex: selectedIndex ?? this.selectedIndex,
-      tabs: tabs ?? this.tabs,
     );
   }
 
   @override
   String toString() {
-    return 'TabState(selectedIndex: $selectedIndex, tabs: $tabs)';
+    return 'TabState(selectedIndex: $selectedIndex)';
   }
 }
 
-class TabCubit extends Cubit<TabState> {
+class TabSelectionCubit extends Cubit<TabSelectionState> {
   final GroupingsRepo groupingsRepo;
 
-  TabCubit({required this.groupingsRepo}) : super(TabState(selectedIndex: 0, tabs: [])) {
+  TabSelectionCubit({required this.groupingsRepo}) : super(TabSelectionState(selectedIndex: 0)) {
     groupingsRepo.currentGroupingStream.listen((groupingState) {
-      final chordTabs = groupingState.chordGroupings.map((grouping) {
-        return ChordTab(
-          tab: grouping.initials,
-          chordSpecs: grouping.chordSpecs,
-        );
-      }).toList();
-      setTabs(chordTabs);
+      selectTab(0);
     });
   }
 
   void selectTab(int index) => emit(state.copyWith(selectedIndex: index));
-
-  void setTabs(List<ChordTab> tabs) => emit(state.copyWith(tabs: tabs));
 }

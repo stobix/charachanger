@@ -26,7 +26,6 @@ class ButtonMenu extends StatelessWidget {
         children: [
           ...switch(state){
             NoChords() => [],
-            // TODO: Handle this case.
             HasGrouping g => [
               if(g.currentLibrary case DynamicLibrary(:var name) )
                 Row(

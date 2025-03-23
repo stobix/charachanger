@@ -3,13 +3,13 @@ part of 'groupings_cubit.dart';
 sealed class GroupingsState extends Equatable {
   get props => [layout, grouping];
   final Layout layout;
-  final Grouping grouping;
+  final GroupByOrdering grouping;
 
   GroupingsState({required this.layout, required this.grouping, });
 
   GroupingsState withLayout(Layout layout);
 
-  GroupingsState withGrouping(Grouping grouping);
+  GroupingsState withGrouping(GroupByOrdering grouping);
 }
 
 class NoChords extends GroupingsState {
@@ -19,7 +19,7 @@ class NoChords extends GroupingsState {
   GroupingsState withLayout(Layout layout) => NoChords(layout: layout, grouping: grouping, );
 
   @override
-  GroupingsState withGrouping(Grouping grouping) => NoChords(layout: layout, grouping: grouping);
+  GroupingsState withGrouping(GroupByOrdering grouping) => NoChords(layout: layout, grouping: grouping);
 
   HasGrouping toEmptyGrouping() => 
   HasGrouping(
@@ -49,7 +49,7 @@ class HasGrouping extends GroupingsState {
       HasGrouping(layout: layout, grouping: grouping, currentLibrary: currentLibrary, libraryNames: libraryNames, chordTabs: chordTabs);
 
   @override
-  GroupingsState withGrouping(Grouping grouping) =>
+  GroupingsState withGrouping(GroupByOrdering grouping) =>
       HasGrouping(layout: layout, grouping: grouping, currentLibrary: currentLibrary, libraryNames: libraryNames, chordTabs: chordTabs);
 
   HasGrouping copy({

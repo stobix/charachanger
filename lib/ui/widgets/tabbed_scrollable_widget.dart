@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class TabData {
-  final String title;
+  final Widget title; // Changed from String to Widget
   final Widget content;
 
   TabData({required this.title, required this.content});
@@ -42,7 +42,7 @@ class _TabbedScrollableWidgetState extends State<TabbedScrollableWidget>
         TabBar(
           controller: _tabController,
           isScrollable: true,
-          tabs: widget.tabs.map((tab) => Tab(text: tab.title)).toList(),
+          tabs: widget.tabs.map((tab) => Tab(child: tab.title)).toList(), // Updated to use Widget
         ),
         Expanded(
           child: TabBarView(

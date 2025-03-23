@@ -1,6 +1,6 @@
 import 'package:charachanger/model/classification.dart';
 
-import 'chord_spec.dart';
+import '../../model/chord_spec.dart';
 
 /// A grouping of chords that share the same initial characters. Used to display
 /// chords in the UI.

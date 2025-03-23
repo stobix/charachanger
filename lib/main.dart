@@ -1,6 +1,5 @@
 import 'package:charachanger/app_repository_provider.dart';
 import 'package:charachanger/cubits/groupings_cubit.dart';
-import 'package:charachanger/repos/groupings_repo.dart';
 import 'package:charachanger/cubits/tab_cubit.dart';
 import 'package:charachanger/ui/button_menu.dart';
 import 'package:charachanger/ui/chord_libraries_bar.dart';
@@ -8,8 +7,6 @@ import 'package:charachanger/ui/chord_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
-import 'model/groupings.dart';
-import 'model/layout.dart';
 import 'ui/widgets/tabbed_scrollable_widget.dart';
 
 void main() {
@@ -76,13 +73,13 @@ class _CharaChangerScreenState extends State<CharaChangerScreen> with TickerProv
       onKey: _handleKeyEvent,
       child: BlocBuilder<GroupingsCubit, GroupingsState>(
         builder: (context, state) {
-          return BlocBuilder<TabCubit, TabState>(
+          return BlocBuilder<TabSelectionCubit, TabSelectionState>(
             builder: (context, tabstate) {
               final List<TabData> tabs = switch (state) {
                 NoChords() => [],
-                HasGrouping(:var chordTabs) => chordTabs.map((group) {
+                HasGrouping(:var chordTabs) => chordTabs.map((tab) {
                   return TabData(
-                    title: group.tabString,
+                    title: tab.tabHeader,
                     content: LayoutBuilder(
                       builder: (context, constraints) {
                         return Container(
@@ -92,7 +89,7 @@ class _CharaChangerScreenState extends State<CharaChangerScreen> with TickerProv
                               spacing: 8.0,
                               runSpacing: 8.0,
                               children: [
-                                for (var chordSpec in group.chordSpecs)
+                                for (var chordSpec in tab.chordSpecs)
                                   Container(
                                     child: Draggable(
                                       data: [chordSpec],
