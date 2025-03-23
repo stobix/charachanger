@@ -8,7 +8,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:charachanger/repos/layout_repository.dart';
 import 'package:charachanger/repos/coordinator_repository.dart';
 
-import 'repos/grouping_repository.dart';
+import 'cubits/layout_cubit.dart';
+import 'repos/group_by_repository.dart';
+import 'cubits/group_by_cubit.dart';
 
 class AppRepositoryProvider extends StatelessWidget {
   final Widget child;
@@ -23,6 +25,7 @@ class AppRepositoryProvider extends StatelessWidget {
         RepositoryProvider(create: (ctx) => LayoutRepository(initialLayout: layouts.first)),
         RepositoryProvider(create: (ctx) => GroupByRepository(groupings.entries.first.value)),
         RepositoryProvider(
+          lazy: false,
           create: (ctx) => CoordinatorRepository(
             groupingsRepo: ctx.read<GroupingsRepo>(),
             layoutRepo: ctx.read<LayoutRepository>(),
@@ -34,14 +37,22 @@ class AppRepositoryProvider extends StatelessWidget {
         providers: [
           BlocProvider(
             create: (context) => GroupingsCubit(
-              grouping: byChords,
-              layout: layouts.first,
               repo: context.read<GroupingsRepo>(),
             ),
           ),
           BlocProvider(
             create: (context) => TabSelectionCubit(
               groupingsRepo: context.read<GroupingsRepo>()),
+          ),
+          BlocProvider(
+            create: (context) => LayoutCubit(
+              layoutRepository: context.read<LayoutRepository>(),
+            ),
+          ),
+          BlocProvider(
+            create: (context) => GroupByCubit(
+              context.read<GroupByRepository>(),
+            ),
           ),
         ],
         child: child,

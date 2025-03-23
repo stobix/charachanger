@@ -1,9 +1,9 @@
 import 'package:charachanger/repos/groupings_repo.dart';
 import 'package:charachanger/repos/layout_repository.dart';
 import 'package:charachanger/model/layout.dart';
-import 'package:charachanger/repos/grouping_repository.dart';
+import 'package:charachanger/repos/group_by_repository.dart';
 
-import '../model/grouping.dart';
+import '../model/ordering.dart';
 import '../model/library.dart';
 
 class CoordinatorRepository {
@@ -40,6 +40,7 @@ class CoordinatorRepository {
   }
 
   void _createGroupings() {
+    print("selectedGroup: $_selectedGroup, currentLayout: $_currentLayout, selectedOrdering: $_selectedOrdering");
     if (_selectedGroup != null && _currentLayout != null && _selectedOrdering != null) {
       groupingsRepo.createGroupings(
         _selectedGroup!,

@@ -1,7 +1,7 @@
 import 'chord_spec.dart';
 import 'classification.dart';
 import 'layout.dart';
-import 'grouping.dart';
+import 'ordering.dart';
 
 final groupings = {
   "chords": GroupByOrdering((ChordSpec c, Layout layout) =>

@@ -2,18 +2,16 @@ import 'package:charachanger/ui/model/chord_tab.dart';
 
 import '../repos/groupings_repo.dart';
 import '../model/library.dart';
-import '../model/layout.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../model/chord_spec.dart';
-import '../model/grouping.dart';
 
 part 'groupings_state.dart';
 
 class GroupingsCubit extends Cubit<GroupingsState> {
-  GroupingsCubit({required Layout layout, required GroupByOrdering grouping, required GroupingsRepo repo})
-      : super(NoChords(layout: layout, grouping: grouping)) {
+  GroupingsCubit({required GroupingsRepo repo})
+      : super(NoChords()) {
 
     repo.currentGroupingStream.listen((currentTabs){
         print("tabs: ${currentTabs.length}");
@@ -22,12 +20,12 @@ class GroupingsCubit extends Cubit<GroupingsState> {
           HasGrouping g => g.copy(chordTabs: currentTabs),
         });
     });
+
     repo.selectedGroupStream.listen((library){
       emit(switch(state){
         NoChords n => n.toEmptyGrouping().copy(currentLibrary: library),
         HasGrouping g => g.copy(currentLibrary: library),
       });
-      repo.createGroupings(library, state.grouping, state.layout);
     });
     repo.libraryNamesStream.listen((names){
       emit(switch(state){
@@ -36,18 +34,4 @@ class GroupingsCubit extends Cubit<GroupingsState> {
       });
     });
   }
-
-  verifyHasAll(List<ChordTab>? currentTabs){
-
-  }
-
-
-  Future<void> setLayout(Layout layout) async {
-    emit(state.withLayout(layout));
-
-  }
-  Future<void> setGrouping(GroupByOrdering grouping) async {
-    emit(state.withGrouping(grouping));
-  }
-
 }

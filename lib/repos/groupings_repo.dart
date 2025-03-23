@@ -13,7 +13,7 @@ import 'package:rxdart/rxdart.dart';
 
 import '../data/backup_file.dart';
 import '../ui/model/chord_grouping.dart';
-import '../model/grouping.dart';
+import '../model/ordering.dart';
 
 class GroupingsRepo {
   BackupFile? openedFile;

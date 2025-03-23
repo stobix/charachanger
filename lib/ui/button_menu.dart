@@ -1,8 +1,13 @@
 import 'dart:io';
 
+import 'package:charachanger/cubits/group_by_cubit.dart';
 import 'package:charachanger/cubits/groupings_cubit.dart';
+import 'package:charachanger/cubits/layout_cubit.dart';
+import 'package:charachanger/model/ordering.dart';
+import 'package:charachanger/repos/group_by_repository.dart';
 import 'package:charachanger/repos/groupings_repo.dart';
 import 'package:charachanger/model/library.dart';
+import 'package:charachanger/repos/layout_repository.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,12 +36,14 @@ class ButtonMenu extends StatelessWidget {
                 Row(
                     children: [
                       for(var c in name)
-                        CharButton(layout: state.layout, c: c,
+                      BlocBuilder<LayoutCubit, Layout>(builder: (context, layout) =>
+                        CharButton(layout: layout, c: c,
                           charToKey: (char){ },
                           keyToChar: (key){ },
                         ),
+                      ),
                     ]),
-                ...conversionButtons(context, state.layout)
+                ...conversionButtons(context)
             ],
           }
           ,
@@ -52,40 +59,43 @@ class ButtonMenu extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.all(8.0),
-              child: DropdownButton(
-                icon: Icon(Icons.sort),
-                value: state.grouping,
-                items: [
-                  for(var g in groupings.entries)
-                    DropdownMenuItem(
-                      value: g.value,
-                      enabled: true,
-                      child: Text(g.key),
-                    )
-                ],
-                onChanged: (g) {
-                  if(g!=null)
-                    context.read<GroupingsCubit>().setGrouping(g);
-                },
+              child: BlocBuilder<GroupByCubit, GroupByOrdering>(
+                builder: (context, ordering) => DropdownButton(
+                  icon: Icon(Icons.sort),
+                  value: ordering,
+                  items: [
+                    for (var g in groupings.entries)
+                      DropdownMenuItem(
+                        value: g.value,
+                        enabled: true,
+                        child: Text(g.key),
+                      )
+                  ],
+                  onChanged: (g) {
+                    if (g != null)
+                      context.read<GroupByRepository>().selectOrdering(g);
+                  },
+                ),
               ),
             ),
             Padding(
               padding: const EdgeInsets.all(8.0),
-              child: DropdownButton(
-                value: state.layout,
-                icon: Icon(Icons.keyboard),
-                items: [
-                  for(var layout in layouts)
-                    DropdownMenuItem(
-                      value: layout,
-                      enabled: true,
-                      child: Text(layout.name),
-                    )
-                ],
-                onChanged: (l) {
-                  if(l!=null)
-                    context.read<GroupingsCubit>().setLayout(l);
-                },
+              child: BlocBuilder<LayoutCubit, Layout>(
+                builder: (context, layout) => DropdownButton(
+                  value: layout,
+                  icon: Icon(Icons.keyboard),
+                  items: [
+                    for (var layout in layouts)
+                      DropdownMenuItem(
+                        value: layout,
+                        enabled: true,
+                        child: Text(layout.name),
+                      )
+                  ],
+                  onChanged: (l) {
+                    if (l != null) context.read<LayoutRepository>().updateLayout(l);
+                  },
+                ),
               ),
             ),
             IconButton(
@@ -106,22 +116,18 @@ class ButtonMenu extends StatelessWidget {
 
 
 
-  List<Widget> conversionButtons(BuildContext context, Layout layout, ) => [
-    TextButton(
-      child: const Text("chords to keycodes"),
-      onPressed: ()=> context.read<GroupingsRepo>().convertAllChordsToKeycodes(layout)
-    ),
-    TextButton(
-      child: const Text("chords to characters"),
-        onPressed: ()=> context.read<GroupingsRepo>().convertAllChordsToCharacters(layout)
-    ),
-    TextButton(
-      child: const Text("output to keycodes"),
-        onPressed: ()=> context.read<GroupingsRepo>().convertAllChordsToKeycodes(layout)
-    ),
-    TextButton(
-      child: const Text("output to characters"),
-        onPressed: ()=> context.read<GroupingsRepo>().convertAllChordsToKeycodes(layout)
-    ),
-  ];
+  List<Widget> conversionButtons(BuildContext context) => [
+        BlocBuilder<LayoutCubit, Layout>(
+          builder: (context, layout) => TextButton(child: const Text("chords to keycodes"), onPressed: () => context.read<GroupingsRepo>().convertAllChordsToKeycodes(layout)),
+        ),
+        BlocBuilder<LayoutCubit, Layout>(
+          builder: (context, layout) => TextButton(child: const Text("chords to characters"), onPressed: () => context.read<GroupingsRepo>().convertAllChordsToCharacters(layout)),
+        ),
+        BlocBuilder<LayoutCubit, Layout>(
+          builder: (context, layout) => TextButton(child: const Text("output to keycodes"), onPressed: () => context.read<GroupingsRepo>().convertAllChordsToKeycodes(layout)),
+        ),
+        BlocBuilder<LayoutCubit, Layout>(
+          builder: (context, layout) => TextButton(child: const Text("output to characters"), onPressed: () => context.read<GroupingsRepo>().convertAllChordsToKeycodes(layout)),
+        ),
+      ];
 }

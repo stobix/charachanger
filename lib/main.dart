@@ -1,5 +1,6 @@
 import 'package:charachanger/app_repository_provider.dart';
 import 'package:charachanger/cubits/groupings_cubit.dart';
+import 'package:charachanger/cubits/layout_cubit.dart';
 import 'package:charachanger/cubits/tab_cubit.dart';
 import 'package:charachanger/ui/button_menu.dart';
 import 'package:charachanger/ui/chord_libraries_bar.dart';
@@ -7,6 +8,7 @@ import 'package:charachanger/ui/chord_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
+import 'model/layout.dart';
 import 'ui/widgets/tabbed_scrollable_widget.dart';
 
 void main() {
@@ -90,20 +92,22 @@ class _CharaChangerScreenState extends State<CharaChangerScreen> with TickerProv
                               runSpacing: 8.0,
                               children: [
                                 for (var chordSpec in tab.chordSpecs)
+                                BlocBuilder<LayoutCubit, Layout>(builder: (context, layout) =>
                                   Container(
                                     child: Draggable(
                                       data: [chordSpec],
-                                      feedback: ChordView(spec: chordSpec, layout: state.layout),
+                                      feedback: ChordView(spec: chordSpec, layout: layout),
                                       childWhenDragging: isCtrlPressed
-                                          ? ChordView(spec: chordSpec, layout: state.layout)
+                                          ? ChordView(spec: chordSpec, layout: layout)
                                           : Opacity(
                                               opacity: 0.5,
-                                              child: ChordView(spec: chordSpec, layout: state.layout),
+                                              child: ChordView(spec: chordSpec, layout: layout),
                                             ),
                                       child: ChordView(
-                                        spec: chordSpec, layout: state.layout,
+                                        spec: chordSpec, layout: layout,
                                       ),
                                     ),
+                                  )
                                   )
                               ],
                             ),

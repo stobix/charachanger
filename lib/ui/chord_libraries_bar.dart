@@ -7,6 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 // ignore: unused_import
 import 'package:collection/collection.dart';
 
+import '../cubits/layout_cubit.dart';
+import '../model/layout.dart';
+
 class ChordLibrariesBar extends StatelessWidget {
   final bool shouldCopy;
   const ChordLibrariesBar({
@@ -36,17 +39,22 @@ class ChordLibrariesBar extends StatelessWidget {
                             context.read<GroupingsRepo>().setLibraryFor(details.data, group);
                           },
                           builder: (context, candidate, rejected) => ActionChip.elevated(
-                            label: Row(
+                            label: 
+                            
+                            BlocBuilder<LayoutCubit, Layout>(
+                              builder: (context, layout) =>
+                            Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                               for (var c in group.chord)
                                 CharButton(
-                                  layout: state.layout,
+                                  layout: layout,
                                   c: c,
                                   charToKey: (char) => context.read<GroupingsRepo>().selectLibrary(group),
                                   keyToChar: (key) => context.read<GroupingsRepo>().selectLibrary(group),
                                 ),
                             ]),
+                            ),
                             onPressed: () => context.read<GroupingsRepo>().selectLibrary(group),
                           ),
                         ),
