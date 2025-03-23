@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:charachanger/cubits/tree_structure.dart';
 import 'package:charachanger/dynamic_libraries/chord_group.dart';
 import 'package:charachanger/dynamic_libraries/chord_spec.dart';
-import 'package:charachanger/hashing.dart';
 import 'package:charachanger/model/classification.dart';
 import 'package:charachanger/model/layout.dart';
 import 'package:collection/collection.dart';
@@ -25,7 +24,12 @@ class GroupingsRepo {
 
   BehaviorSubject<Library> _selectedGroupStream = BehaviorSubject();
   late Stream<Library> selectedGroupStream = _selectedGroupStream.stream;
-  late Library selectedGroup;
+  late Library _selectedGroup;
+  Library get selectedGroup => _selectedGroup;
+  set selectedGroup(Library group) {
+    _selectedGroup = group;
+    _selectedGroupStream.add(group);
+  }
 
   BehaviorSubject<List<ChordSpecLibrary>> _libraryNamesStream = BehaviorSubject();
   late Stream<List<ChordSpecLibrary>> libraryNamesStream = _libraryNamesStream.stream;
@@ -46,6 +50,8 @@ class GroupingsRepo {
   }
 
   Future<void> saveFile(File saveTo) async {
+    // TODO
+    /*
     openedFile?.chordsTree = libraryMap.values.expand((e) => e.specs).toList();
     switch (openedFile?.toJson()) {
       case null:
@@ -57,6 +63,7 @@ class GroupingsRepo {
         await saveTo.writeAsString(jsonStr);
         print("Saved to file");
     }
+    */
   }
 
   Future<void> convertAllChordsToKeycodes(Layout layout) async{
@@ -89,21 +96,44 @@ class GroupingsRepo {
   }
 
   Future<void> selectLibrary(ChordSpecLibrary? library) async {
-    selectedGroup = libraryMap[library?.ownTag]!;
-    _selectedGroupStream.add(selectedGroup);
+    if(library == null) {
+      var rootEntries = [
+        ...libraryMap.root.nodes.map((e) => e.nodeData),  
+        ...libraryMap.root.leaves.map((e) => e.leafData),  
+      ];
+      selectedGroup = BaseLibrary(specs: rootEntries);
+    } else {
+      var node = libraryMap.getNode(library.address);
+      var nodeEntries =<ChordSpec>[
+        ...node?.nodes.map((e) => e.nodeData) ?? [],
+        ...node?.leaves.map((e) => e.leafData) ?? [],
+      ];
+      selectedGroup = DynamicLibrary(specs: nodeEntries, name: library.chord);
+    }
   }
 
 /// Set the group of the given specs to the given group
   void setLibraryFor(List<ChordSpec> specs, ChordSpecLibrary? library) {
     specs.forEach((spec) {
       libraryMap.move(spec.address, library?.address ?? "root");
+      var exists = libraryMap.getNode(library?.address ?? "root");
+      //?.addLeaf(TreeLeaf(address: spec.address, leafData: spec));  
     });
   }
 
-/// Copy the given specs to the given group
+/// (shallow) copy the given specs to the given group
   void copyToGroup(ChordSpec spec, ChordSpecLibrary? group){
-    var copy = spec.copy(address: "${group?.address??"root"}/${spec.address}");
-    libraryMap[group?.address??"root"]!.specs.add(copy);
+    switch(spec){
+      case ChordSpecBase():
+      case ChordSpecLibraryMember():
+        var copy = spec.copy(address: "${group?.address ?? "root"}/${spec.address}");
+        libraryMap.addLeafToAddress(copy.address, TreeLeaf(address: copy.address, leafData: copy));
+        break;
+        // only copy the library, not the members
+      case ChordSpecLibrary l:
+        var copy =  l.copy(address: "${group?.address ?? "root"}/${spec.address}");
+        libraryMap.addNodeToAddress(copy.address, TreeNode(address: copy.address, nodeData: copy));
+    }
 
   }
 

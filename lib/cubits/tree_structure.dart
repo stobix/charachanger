@@ -124,11 +124,11 @@ class TreeStructure<AddressType, NodeData, LeafData> {
   TreeStructure({required this.root});
 
   bool move(AddressType sourceAddress, AddressType targetAddress) {
-    return root.moveNode(sourceAddress, targetAddress);
+    return root.moveLeaf(sourceAddress, targetAddress) || root.moveNode(sourceAddress, targetAddress);
   }
 
   List<TreeNode<AddressType, NodeData, LeafData>> get allNodes {
-    return root.nodes.expand((node) => [node, ...node.allNodes]).toList();
+    return [...root.nodes.expand((node) => [node, ...node.allNodes])];
   }
 
   void addNodeToAddress(AddressType targetAddress, TreeNode<AddressType, NodeData, LeafData> node) {
@@ -145,5 +145,18 @@ class TreeStructure<AddressType, NodeData, LeafData> {
       throw Exception("Target node with address $targetAddress not found");
     }
     targetNode.addLeaf(leaf);
+  }
+
+  TreeNode<AddressType, NodeData, LeafData>? getNode(AddressType address) {
+    return root.findNode(address);
+  }
+
+  TreeLeaf<AddressType, LeafData>? getLeaf(AddressType address) {
+    for (var leaf in root.allLeaves) {
+      if (leaf.address == address) {
+        return leaf;
+      }
+    }
+    return null;
   }
 }

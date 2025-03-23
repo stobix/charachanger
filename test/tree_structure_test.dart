@@ -343,5 +343,124 @@ void main() {
         throwsException,
       );
     });
+
+    test('getNode should return the correct node', () {
+      var root = TreeNode<String, String, String>(
+        address: 'root',
+        nodeData: 'Root Node',
+        nodes: [
+          TreeNode<String, String, String>(
+            address: 'child1',
+            nodeData: 'Child Node 1',
+          ),
+          TreeNode<String, String, String>(
+            address: 'child2',
+            nodeData: 'Child Node 2',
+          ),
+        ],
+      );
+      var tree = TreeStructure<String, String, String>(root: root);
+
+      var node = tree.getNode('child1');
+      expect(node, isNotNull);
+      expect(node!.address, 'child1');
+      expect(node.nodeData, 'Child Node 1');
+    });
+
+    test('getNode should return null for non-existent node', () {
+      var root = TreeNode<String, String, String>(
+        address: 'root',
+        nodeData: 'Root Node',
+      );
+      var tree = TreeStructure<String, String, String>(root: root);
+
+      var node = tree.getNode('nonexistent');
+      expect(node, isNull);
+    });
+
+    test('getLeaf should return the correct leaf', () {
+      var root = TreeNode<String, String, String>(
+        address: 'root',
+        nodeData: 'Root Node',
+        leaves: [
+          TreeLeaf<String, String>(
+            address: 'leaf1',
+            leafData: 'Leaf Data 1',
+          ),
+        ],
+      );
+      var tree = TreeStructure<String, String, String>(root: root);
+
+      var leaf = tree.getLeaf('leaf1');
+      expect(leaf, isNotNull);
+      expect(leaf!.address, 'leaf1');
+      expect(leaf.leafData, 'Leaf Data 1');
+    });
+
+    test('getLeaf should return null for non-existent leaf', () {
+      var root = TreeNode<String, String, String>(
+        address: 'root',
+        nodeData: 'Root Node',
+      );
+      var tree = TreeStructure<String, String, String>(root: root);
+
+      var leaf = tree.getLeaf('nonexistent');
+      expect(leaf, isNull);
+    });
+
+    test('Move works for both leaves and nodes', () {
+      var root = TreeNode<String, String, String>(
+        address: 'root',
+        nodeData: 'Root Node',
+        nodes: [
+          TreeNode<String, String, String>(
+            address: 'child1',
+            nodeData: 'Child 1',
+            nodes: [
+              TreeNode<String, String, String>(
+                address: 'child1.1',
+                nodeData: 'Child 1.1',
+              ),
+            ],
+            leaves: [
+              TreeLeaf<String, String>(
+                address: 'leaf1',
+                leafData: 'Leaf 1',
+              ),
+            ],
+          ),
+          TreeNode<String, String, String>(
+            address: 'child2',
+            nodeData: 'Child 2',
+          ),
+        ],
+      );
+
+      var tree = TreeStructure<String, String, String>(root: root);
+
+      // Move a node
+      var moveNodeResult = tree.move('child1.1', 'child2');
+      expect(moveNodeResult, isTrue);
+      expect(
+        tree.root.findNode('child2')?.nodes.any((node) => node.address == 'child1.1'),
+        isTrue,
+      );
+      expect(
+        tree.root.findNode('child1')?.nodes.any((node) => node.address == 'child1.1'),
+        isFalse,
+      );
+
+      // Move a leaf
+      var moveLeafResult = tree.move('leaf1', 'child2');
+      expect(moveLeafResult, isTrue);
+      expect(
+        tree.root.findNode('child2')?.leaves.any((leaf) => leaf.address == 'leaf1'),
+        isTrue,
+      );
+      expect(
+        tree.root.findNode('child1')?.leaves.any((leaf) => leaf.address == 'leaf1'),
+        isFalse,
+      );
+    });
   });
 }

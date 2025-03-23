@@ -180,7 +180,7 @@ TreeStructure<String,ChordSpecLibrary, ChordSpec> chordsFromList(List chords) {
       ...topLevelMembers.mapIndexed((i,e) => 
         TreeLeaf<String, ChordSpec>(
           address: "/leaf/$i",
-          leafData: e.finalize()
+          leafData: e.finalize("/leaf/$i")
         )
       ),
     ]);
@@ -198,15 +198,18 @@ TreeNode<String,ChordSpecLibrary, ChordSpec> buildTreeNode(
   ) {
     var parentNode = TreeNode<String, ChordSpecLibrary, ChordSpec>(
       address: parentAddress,
-      nodeData: parent.finalize(),
+      nodeData: parent.finalize(parentAddress),
     );
     var members = potentialMembers[parent.hashTag];
     var i = 0;
     var j = 0;
     for(var member in members ?? []){
       switch(member){
-        case ChordSpecLibraryFirstPass f : parentNode.addNode(buildTreeNode(f, "$parentAddress/lib/${i++}", potentialMembers));
-        case ChordSpecLibraryMemberFirstPass m : parentNode.addLeaf(TreeLeaf(address: "$parentAddress/leaf/${j++}", leafData: m.finalize()));
+        case ChordSpecLibraryFirstPass f : 
+          parentNode.addNode(buildTreeNode(f, "$parentAddress/lib/${i++}", potentialMembers));
+        case ChordSpecLibraryMemberFirstPass m : 
+          var address = "$parentAddress/leaf/${j++}";
+          parentNode.addLeaf(TreeLeaf(address: address, leafData: m.finalize(address)));
       }
     }
     return parentNode;

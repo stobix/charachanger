@@ -102,35 +102,8 @@ sealed class ChordSpec {
     ];
   }
 
-  ChordSpec copy({List<CharClassification>? chord, List<CharClassification>? output, String? address}) {
-    return switch (this) {
-      ChordSpecBase() => ChordSpecBase(
-        chord: chord ?? this.chord,
-        output: output ?? this.output,
-        address: address ?? this.address,
-      ),
-      ChordSpecLibrary() => ChordSpecLibrary(
-        chord: chord ?? this.chord,
-        output: output ?? this.output,
-        address: address ?? this.address,
-      ),
-      ChordSpecLibraryMember() => ChordSpecLibraryMember(
-        chord: chord ?? this.chord,
-        output: output ?? this.output,
-        parentNames: (this as ChordSpecLibraryMember).parentNames,
-        address: address ?? this.address,
-      ),
-      ChordSpecLibraryAndMember() => ChordSpecLibraryAndMember(
-        chord: chord ?? this.chord,
-        output: output ?? this.output,
-        parentNames: (this as ChordSpecLibraryAndMember).parentNames,
-        address: address ?? this.address,
-      ),
-      _ => throw UnimplementedError("Copy not implemented for this type"),
-    };
-  }
+  ChordSpec copy({List<CharClassification>? chord, List<CharClassification>? output, String? address});
 }
-
 
 extension ChordConversions on List<CharClassification>{
    List<CharClassification> convertAllToCharacters(Layout layout){
@@ -166,6 +139,14 @@ class ChordSpecBase extends ChordSpec {
     }
     return ChordSpecLibraryMember(chord: chord, output: output, parentNames: [], address: address);
   }
+
+  ChordSpecBase copy({List<CharClassification>? chord, List<CharClassification>? output, String? address}) {
+    return ChordSpecBase(
+      chord: chord ?? this.chord,
+      output: output ?? this.output,
+      address: address ?? this.address,
+    );
+  }
 }
 
 /// placeholder for the base library. Should never be moved or accessed, needs to be in the root of the library tree
@@ -197,6 +178,14 @@ class ChordSpecLibrary extends ChordSpec {
         ChordSpecLibraryAndMember(chord: chord, output: output, parentNames: [chord], address: address),
     };
   }
+
+  ChordSpecLibrary copy({List<CharClassification>? chord, List<CharClassification>? output, String? address}) {
+    return ChordSpecLibrary(
+      chord: chord ?? this.chord,
+      output: output ?? this.output,
+      address: address ?? this.address,
+    );
+  }
 }
 
 /// A chord that is a member of a library
@@ -223,6 +212,20 @@ class ChordSpecLibraryMember extends ChordSpec {
         ChordSpecLibraryMember(chord: newChord, output: output, parentNames: [libName], address: address),
     };
   }
+
+  ChordSpecLibraryMember copy({
+    List<CharClassification>? chord,
+    List<CharClassification>? output,
+    List<List<CharClassification>>? parentNames,
+    String? address,
+  }) {
+    return ChordSpecLibraryMember(
+      chord: chord ?? this.chord,
+      output: output ?? this.output,
+      parentNames: parentNames ?? this.parentNames,
+      address: address ?? this.address,
+    );
+  }
 }
 
 /// A chord that is a member of a library and also a library in itself
@@ -245,5 +248,19 @@ class ChordSpecLibraryAndMember extends ChordSpecLibraryMember implements ChordS
       ChordSpecLibrary(chord: var chord) => 
         ChordSpecLibraryAndMember(chord: chord, output: output, parentNames: [chord], address: address),
     };
+  }
+
+  ChordSpecLibraryAndMember copy({
+    List<CharClassification>? chord,
+    List<CharClassification>? output,
+    List<List<CharClassification>>? parentNames,
+    String? address,
+  }) {
+    return ChordSpecLibraryAndMember(
+      chord: chord ?? this.chord,
+      output: output ?? this.output,
+      parentNames: parentNames ?? this.parentNames,
+      address: address ?? this.address,
+    );
   }
 }
