@@ -50,3 +50,14 @@ app.*.map.json
 /linux
 /macos
 /coverage/
+
+# why do these exist?
+.metadata
+config
+description
+pubspec.lock
+HEAD
+index
+
+# no need to save my experimental stuff
+devtools_options.yaml

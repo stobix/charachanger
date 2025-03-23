@@ -1,8 +1,8 @@
-import 'package:charachanger/dynamic_libraries/chord_group.dart';
+import 'package:charachanger/model/library.dart';
 
-import 'dynamic_libraries/chord_spec.dart';
-import 'model/classification.dart';
-import 'model/layout.dart';
+import 'chord_spec.dart';
+import 'classification.dart';
+import 'layout.dart';
 import 'package:collection/collection.dart';
 
 //typedef ChordSpec = ({List<Classification> chord, List<Classification> output});

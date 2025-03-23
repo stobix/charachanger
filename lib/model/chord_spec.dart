@@ -1,8 +1,8 @@
 import 'package:charachanger/model/layout.dart';
 import 'package:equatable/equatable.dart';
 
-import '../hashing.dart';
-import '../model/classification.dart';
+import '../utils/hashing.dart';
+import 'classification.dart';
 
 
 sealed class ChordSpecFirstPass with EquatableMixin{

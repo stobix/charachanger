@@ -1,5 +1,6 @@
+import 'package:charachanger/app_repository_provider.dart';
 import 'package:charachanger/cubits/groupings_cubit.dart';
-import 'package:charachanger/cubits/groupings_repo.dart';
+import 'package:charachanger/repos/groupings_repo.dart';
 import 'package:charachanger/cubits/tab_cubit.dart';
 import 'package:charachanger/ui/button_menu.dart';
 import 'package:charachanger/ui/chord_libraries_bar.dart';
@@ -9,7 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
 import 'model/groupings.dart';
 import 'model/layout.dart';
-import 'widgets/tabbed_scrollable_widget.dart';
+import 'ui/widgets/tabbed_scrollable_widget.dart';
 
 void main() {
   runApp(const CharaChanger());
@@ -20,33 +21,15 @@ class CharaChanger extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiRepositoryProvider(
-      providers: [
-        RepositoryProvider(create: (ctx) => GroupingsRepo())
-      ],
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider(
-            create: (context) => GroupingsCubit(
-              grouping: byChords,
-              layout: layouts.first,
-              repo: context.read<GroupingsRepo>(),
-            ),
-          ),
-          BlocProvider(
-            create: (context) => TabCubit(
-              groupingsRepo: context.read<GroupingsRepo>()),
-          ),
-        ],
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: 'CharaChanger',
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple, brightness: Brightness.dark),
-            useMaterial3: true,
-          ),
-          home: const CharaChangerScreen(title: 'CharaChanger'),
+    return AppRepositoryProvider(
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'CharaChanger',
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple, brightness: Brightness.dark),
+          useMaterial3: true,
         ),
+        home: const CharaChangerScreen(title: 'CharaChanger'),
       ),
     );
   }

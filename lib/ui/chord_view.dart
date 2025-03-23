@@ -1,4 +1,4 @@
-import 'package:charachanger/dynamic_libraries/chord_spec.dart';
+import 'package:charachanger/model/chord_spec.dart';
 import 'package:charachanger/model/layout.dart';
 import 'package:charachanger/ui/char_button.dart';
 import 'package:flutter/material.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:charachanger/cubits/tree_structure.dart';
+import 'package:charachanger/model/tree_structure.dart';
 
 void main() {
   group('TreeStructure Tests', () {
@@ -461,6 +461,55 @@ void main() {
         tree.root.findNode('child1')?.leaves.any((leaf) => leaf.address == 'leaf1'),
         isFalse,
       );
+    });
+  });
+  group('TreeNode move checks', () {
+    test('should prevent moving a node to one of its child addresses', () {
+      final root = TreeNode<String, String, String>(
+        address: 'root',
+        nodeData: 'rootData',
+      );
+
+      final child1 = TreeNode<String, String, String>(
+        address: 'child1',
+        nodeData: 'child1Data',
+      );
+
+      final child2 = TreeNode<String, String, String>(
+        address: 'child2',
+        nodeData: 'child2Data',
+      );
+
+      root.addNode(child1);
+      child1.addNode(child2);
+
+      final result = root.moveNode('child1', 'child2');
+      expect(result, isFalse, reason: 'Should not allow moving a node to one of its child addresses');
+    });
+
+    test('should allow moving a node to a valid target', () {
+      final root = TreeNode<String, String, String>(
+        address: 'root',
+        nodeData: 'rootData',
+      );
+
+      final child1 = TreeNode<String, String, String>(
+        address: 'child1',
+        nodeData: 'child1Data',
+      );
+
+      final child2 = TreeNode<String, String, String>(
+        address: 'child2',
+        nodeData: 'child2Data',
+      );
+
+      root.addNode(child1);
+      root.addNode(child2);
+
+      final result = root.moveNode('child1', 'child2');
+      expect(result, isTrue, reason: 'Should allow moving a node to a valid target');
+      expect(child2.nodes.length, 1, reason: 'child1 should now be a child of child2');
+      expect(child2.nodes.first.address, 'child1');
     });
   });
 }

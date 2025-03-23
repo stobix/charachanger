@@ -1,7 +1,7 @@
-import '../dynamic_libraries/chord_spec.dart';
+import 'chord_spec.dart';
 import 'classification.dart';
 import 'layout.dart';
-import '../grouping.dart';
+import 'grouping.dart';
 
 final groupings = {
   "chords": Grouping((ChordSpec c, Layout layout) =>

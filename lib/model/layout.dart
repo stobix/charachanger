@@ -1,10 +1,10 @@
 import 'package:charachanger/layouts/dvorak.dart';
 import 'package:charachanger/layouts/qwerty.dart';
 
-import '../null_juggling.dart';
+import '../utils/null_juggling.dart';
 import 'package:equatable/equatable.dart';
 
-import '../better_try.dart';
+import '../utils/better_try.dart';
 import 'classification.dart';
 import 'package:collection/collection.dart';
 

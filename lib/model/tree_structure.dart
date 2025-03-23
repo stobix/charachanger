@@ -37,10 +37,14 @@ class TreeNode<AddressType, NodeData, LeafData> {
 
     if (sourceParent == null || targetNode == null) return false;
 
+    // Prevent moving a node to one of its child addresses
     var sourceNode = sourceParent.nodes.firstWhere(
       (node) => node.address == sourceAddress,
       orElse: () => throw Exception("Source node not found"),
     );
+    if (sourceNode.findNode(targetAddress) != null) {
+      return false; // Return false instead of throwing an exception
+    }
 
     sourceParent.nodes.remove(sourceNode);
     targetNode.nodes.add(sourceNode);

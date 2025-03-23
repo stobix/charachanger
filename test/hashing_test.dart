@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:charachanger/model/classification.dart';
-import 'package:charachanger/hashing.dart';
+import 'package:charachanger/utils/hashing.dart';
 
 void main() {
   group('Hashing Tests', () {

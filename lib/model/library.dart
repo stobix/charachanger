@@ -1,5 +1,5 @@
-import 'package:charachanger/dynamic_libraries/chord_spec.dart';
-import 'package:charachanger/hashing.dart';
+import 'package:charachanger/model/chord_spec.dart';
+import 'package:charachanger/utils/hashing.dart';
 import 'package:charachanger/model/classification.dart';
 
 sealed class Library{

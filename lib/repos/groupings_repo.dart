@@ -1,18 +1,18 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:charachanger/cubits/tree_structure.dart';
-import 'package:charachanger/dynamic_libraries/chord_group.dart';
-import 'package:charachanger/dynamic_libraries/chord_spec.dart';
+import 'package:charachanger/model/tree_structure.dart';
+import 'package:charachanger/model/library.dart';
+import 'package:charachanger/model/chord_spec.dart';
 import 'package:charachanger/model/classification.dart';
 import 'package:charachanger/model/layout.dart';
 import 'package:collection/collection.dart';
 import 'package:rxdart/rxdart.dart';
 
 
-import '../model/backup_file.dart';
+import '../data/backup_file.dart';
 import '../model/chord_grouping.dart';
-import '../grouping.dart';
+import '../model/grouping.dart';
 
 class GroupingsRepo {
   BackupFile? openedFile;

@@ -1,6 +1,6 @@
 import 'package:charachanger/cubits/groupings_cubit.dart';
-import 'package:charachanger/cubits/groupings_repo.dart';
-import 'package:charachanger/dynamic_libraries/chord_spec.dart';
+import 'package:charachanger/repos/groupings_repo.dart';
+import 'package:charachanger/model/chord_spec.dart';
 import 'package:charachanger/ui/char_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
