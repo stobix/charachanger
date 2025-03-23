@@ -1,13 +1,16 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:collection/collection.dart';
+import '../cubits/tree_structure.dart';
 import '../dynamic_libraries/chord_spec.dart';
 import '../hashing.dart';
 import 'classification.dart';
 
 sealed class BackupFile {
-  List<ChordSpec>? get chordList;
-  set chordList(List<ChordSpec>? l);
+  TreeStructure<String, ChordSpecLibrary, ChordSpec>? get chordsTree;
+  set chordsTree(TreeStructure<String,ChordSpecLibrary,ChordSpec>? l);
+
   static BackupFile fromStr(String str){
     var json = jsonDecode(str) as Map<String, dynamic>;
 
@@ -29,7 +32,7 @@ sealed class BackupFile {
 class FullBackupFile extends BackupFile {
 
   @override
-  get chordList => chords.chordList;
+  get chordsTree => chords.chordsTree;
 
   get jsonProps => {
     "history": [
@@ -67,33 +70,34 @@ class FullBackupFile extends BackupFile {
   }
 
   @override
-  set chordList(List<ChordSpec>? l) {
-    chords.chordList = l;
+  set chordsTree(TreeStructure<String, ChordSpecLibrary, ChordSpec>? l) {
+    chords.chordsTree = l;
   }
 }
 
 
 class ChordsBackupFile extends BackupFile {
-  late var chordList;
+  late var chordsTree;
 
   ChordsBackupFile.fromJson(Map<String,dynamic> json){
     var {"chords": List chords, } = json;
-    chordList = chordsFromList(chords);
+    chordsTree = chordsFromList(chords);
   }
 
   get type => "chords";
   get jsonProps => {
     "chords": <List<List<int>>>[
-      for(var spec in (chordList!))
-        spec.toJson()
+      // TODO bygg om hashning
+      //for(var spec in (chordsTree!.getAllLeafData()))
+      //  spec.toJson()
     ]
   };
 
 }
 
 class SettingsBackupFile extends BackupFile {
-  get chordList => null;
-  set chordList( l) {}
+  get chordsTree => null;
+  set chordsTree( l) {}
 
   late final dynamic settings;
 
@@ -109,8 +113,8 @@ class SettingsBackupFile extends BackupFile {
 }
 
 class LayoutBackupFile extends BackupFile {
-  get chordList => null;
-  set chordList( l) {}
+  get chordsTree => null;
+  set chordsTree( l) {}
 
   late final dynamic layout;
   late final dynamic device;
@@ -128,7 +132,7 @@ class LayoutBackupFile extends BackupFile {
   };
 }
 
-List<ChordSpec> chordsFromList(List chords) {
+TreeStructure<String,ChordSpecLibrary, ChordSpec> chordsFromList(List chords) {
   print("kör chordsFromList");
   // Just some mandatory type juggling
   List<List<List<int>>> x = [
@@ -168,46 +172,43 @@ List<ChordSpec> chordsFromList(List chords) {
     .groupSetsBy((element) => element.groupTag);
   print("potentiella bibliotek: $lowerLevelMembers");
   
-  var assigned = assignNames(topLevelLibraries, lowerLevelMembers);
-
-  var finalizedTobLevelLibraries = [ ...topLevelLibraries.map((e) => e.finalize())];
-  var finalizedTopLevelMembers = [...topLevelMembers.map((e) => e.finalize())];
-var finalizedLowerLevelMembers = [...assigned.map((e) => e.finalize())];
-return[
-  ...finalizedTobLevelLibraries,
-  ...finalizedTopLevelMembers,
-  ...finalizedLowerLevelMembers,
-];
-}
-
-List<ChordSpecLibraryMemberFirstPass> assignNames(List<ChordSpecLibraryFirstPass> parents, 
-  Map<ChordHash, Set<ChordSpecLibraryMemberFirstPass>> potentialMembers) {
-  var newParents = <ChordSpecLibraryFirstPass>[];
-  var assigned = <ChordSpecLibraryMemberFirstPass>[];
-  for (var p in parents) {
-    potentialMembers.update(p.hashTag, (members){
-    var parentNames = switch (p) {
-      // Sublibaries have parents
-      ChordSpecLibraryMemberFirstPass(:var chord, :var parentNames) => [...parentNames, chord],
-      // Top level libraries have no parents
-      ChordSpecLibraryFirstPass(:var chord) => [chord],
-    };
-    newParents.addAll(members.whereType<ChordSpecLibraryFirstPass>());
-    var newAssigned = {
-      ... members.map((e) {
-      print("Assigning parentNames $parentNames to $e, som är av typen ${e.runtimeType}");
-      return e..parentNames = parentNames;
-    })};
-    assigned.addAll(newAssigned);
-    return newAssigned;
-    }, ifAbsent: () => {}
+  var baseNode = TreeNode<String, ChordSpecLibrary, ChordSpec>(
+    address: "/", 
+    nodeData: RootLibrary(),
     );
-  }
-  if (newParents.isNotEmpty) {
-  // If we got some new libraries with parentNames, we need to assign their children
-    return [...assigned ,... assignNames(newParents, potentialMembers) ];
-  } else {
-  // otherwise we're done
-    return assigned;
-  }
+    baseNode.addAllLeaves([
+      ...topLevelMembers.mapIndexed((i,e) => 
+        TreeLeaf<String, ChordSpec>(
+          address: "/leaf/$i",
+          leafData: e.finalize()
+        )
+      ),
+    ]);
+    baseNode.addAllNodes([
+      ...topLevelLibraries.mapIndexed((i,e) => buildTreeNode(e, "/lib/$i", lowerLevelMembers))
+    ]);
+
+return TreeStructure(root: baseNode);
 }
+
+TreeNode<String,ChordSpecLibrary, ChordSpec> buildTreeNode(
+  ChordSpecLibraryFirstPass parent, 
+  String parentAddress,
+  Map<ChordHash, Set<ChordSpecLibraryMemberFirstPass>> potentialMembers
+  ) {
+    var parentNode = TreeNode<String, ChordSpecLibrary, ChordSpec>(
+      address: parentAddress,
+      nodeData: parent.finalize(),
+    );
+    var members = potentialMembers[parent.hashTag];
+    var i = 0;
+    var j = 0;
+    for(var member in members ?? []){
+      switch(member){
+        case ChordSpecLibraryFirstPass f : parentNode.addNode(buildTreeNode(f, "$parentAddress/lib/${i++}", potentialMembers));
+        case ChordSpecLibraryMemberFirstPass m : parentNode.addLeaf(TreeLeaf(address: "$parentAddress/leaf/${j++}", leafData: m.finalize()));
+      }
+    }
+    return parentNode;
+}
+
