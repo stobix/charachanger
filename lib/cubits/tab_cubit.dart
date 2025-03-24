@@ -1,5 +1,5 @@
 import 'package:bloc/bloc.dart';
-import '../repos/groupings_repo.dart';
+import '../repos/tabs_repo.dart';
 
 class TabSelectionState {
   final int selectedIndex;
@@ -19,10 +19,10 @@ class TabSelectionState {
 }
 
 class TabSelectionCubit extends Cubit<TabSelectionState> {
-  final LibrariesRepo groupingsRepo;
+  final TabsRepo tabsRepo;
 
-  TabSelectionCubit({required this.groupingsRepo}) : super(TabSelectionState(selectedIndex: 0)) {
-    groupingsRepo.tabsStream.listen((groupingState) {
+  TabSelectionCubit({required this.tabsRepo}) : super(TabSelectionState(selectedIndex: 0)) {
+    tabsRepo.tabsStream.listen((groupingState) {
       selectTab(0);
     });
   }

@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:collection/collection.dart';
-import '../model/tree_structure.dart';
-import '../model/chord_spec.dart';
-import '../utils/hashing.dart';
-import '../model/classification.dart';
+import '../../model/tree_structure.dart';
+import '../../model/chord_spec.dart';
+import '../../utils/hashing.dart';
+import '../../model/classification.dart';
 
 sealed class BackupFile {
   TreeStructure<String, ChordSpecLibrary, ChordSpec>? get chordsTree;

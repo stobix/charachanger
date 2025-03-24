@@ -1,5 +1,5 @@
 import 'package:charachanger/cubits/groupings_cubit.dart';
-import 'package:charachanger/repos/groupings_repo.dart';
+import 'package:charachanger/repos/libraries_repo.dart';
 import 'package:charachanger/model/chord_spec.dart';
 import 'package:charachanger/ui/char_button.dart';
 import 'package:flutter/material.dart';

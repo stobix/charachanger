@@ -1,25 +1,18 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:charachanger/model/tree_structure.dart';
 import 'package:charachanger/model/library.dart';
 import 'package:charachanger/model/chord_spec.dart';
-import 'package:charachanger/model/classification.dart';
 import 'package:charachanger/model/layout.dart';
-import 'package:charachanger/ui/model/chord_tab.dart';
-import 'package:charachanger/ui/model/tab_header.dart';
 import 'package:collection/collection.dart';
 import 'package:rxdart/rxdart.dart';
 
-import '../data/backup_file.dart';
-import '../ui/model/chord_grouping.dart';
-import '../model/ordering.dart';
+import '../storage/storage_interface.dart';
 
 class LibrariesRepo {
-  BackupFile? openedFile;
+  final StorageInterface<File, TreeStructure<String, ChordSpecLibrary, ChordSpec>> storage;
 
-  BehaviorSubject<List<ChordTab>> _tabsStream = BehaviorSubject();
-  late Stream<List<ChordTab>> tabsStream = _tabsStream.stream;
+  LibrariesRepo() : storage = BackupFileStorage(); // Adjusted constructor
 
   BehaviorSubject<Library> _selectedLibraryStream = BehaviorSubject();
   late Stream<Library> selectedLibraryStream = _selectedLibraryStream.stream;
@@ -39,27 +32,16 @@ class LibrariesRepo {
     address: "root",)
     );
 
-  Future<void> loadFile(File file) async{
-    var contents = file.readAsStringSync();
-    openedFile = BackupFile.fromStr(contents);
-    var specs = openedFile?.chordsTree;
-    if(specs == null) return;
-    await populateLibraries(specs);
+  Future<void> loadFile(File file) async {
+    var chordsTree = await storage.load(file);
+    if (chordsTree == null) return;
+    await populateLibraries(chordsTree);
     await selectLibrary(null);
   }
 
   Future<void> saveFile(File saveTo) async {
-    openedFile?.chordsTree = libraryMap;
-    switch (openedFile?.toJson()) {
-      case null:
-        print("Nothing to save");
-        break;
-      case var json:
-        var jsonStr = jsonEncode(json);
-        print("Saving to file : $jsonStr");
-        await saveTo.writeAsString(jsonStr);
-        print("Saved to file");
-    }
+    await storage.save(saveTo, libraryMap);
+    print("Saved to file");
   }
 
   Future<void> convertAllChordsToKeycodes(Layout layout) async{
@@ -126,59 +108,18 @@ class LibrariesRepo {
   }
 
 /// (shallow) copy the given specs to the given group
-  void copyToGroup(ChordSpec spec, ChordSpecLibrary? group){
+  void copyToLibrary(ChordSpec spec, ChordSpecLibrary? library){
     switch(spec){
       case ChordSpecBase():
       case ChordSpecLibraryMember():
-        var copy = spec.copy(address: "${group?.address ?? "root"}/${spec.address}");
+        var copy = spec.copy(address: "${library?.address ?? "root"}/${spec.address}");
         libraryMap.addLeafToAddress(copy.address, TreeLeaf(address: copy.address, leafData: copy));
         break;
         // only copy the library, not the members
       case ChordSpecLibrary l:
-        var copy =  l.copy(address: "${group?.address ?? "root"}/${spec.address}");
+        var copy =  l.copy(address: "${library?.address ?? "root"}/${spec.address}");
         libraryMap.addNodeToAddress(copy.address, TreeNode(address: copy.address, nodeData: copy));
     }
 
-  }
-
-
-/// (re)create the groupings of the chords in the current library
-  Future<void> createGroupings(
-      Library library,
-      GroupByOrdering grouping,
-      Layout layout,
-      ) async {
-
-    // Sort the groups depending on the current keyboard layout
-    var chordGroups = grouping.classifyLibrary(library, layout);
-
-    var acc = <ChordGrouping>[];
-    var currentSpecs = <ChordSpec>[];
-    var currentChars = <CharClassification>[];
-
-    for (var g in chordGroups) {
-      if (currentSpecs.length > 10 || (g.chords.length > 10 && currentChars.isNotEmpty)) {
-        acc.add(ChordGrouping(initials: currentChars, chordSpecs: currentSpecs));
-        currentSpecs = g.chords;
-        currentChars = <CharClassification>[g.classification];
-      } else {
-        currentChars.add(g.classification);
-        currentSpecs += g.chords;
-      }
-      print("$currentChars ${g.classification}");
-    }
-    if (currentChars.isNotEmpty)
-      acc.add(ChordGrouping(initials: currentChars, chordSpecs: currentSpecs));
-
-    _tabsStream.add(
-      [
-        for (var group in acc)
-          ChordTab(
-            tab: group.initials, 
-            chordSpecs: group.chordSpecs,
-            tabHeader: TabHeader(layout: layout, cs: group.initials)
-          )
-      ]
-      );
   }
 }

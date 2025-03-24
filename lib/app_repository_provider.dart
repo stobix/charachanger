@@ -2,11 +2,12 @@ import 'package:charachanger/cubits/groupings_cubit.dart';
 import 'package:charachanger/cubits/tab_cubit.dart';
 import 'package:charachanger/model/groupings.dart';
 import 'package:charachanger/model/layout.dart';
-import 'package:charachanger/repos/groupings_repo.dart';
+import 'package:charachanger/repos/libraries_repo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:charachanger/repos/layout_repository.dart';
 import 'package:charachanger/repos/coordinator_repository.dart';
+import 'package:charachanger/repos/tabs_repo.dart';
 
 import 'cubits/layout_cubit.dart';
 import 'repos/group_by_repository.dart';
@@ -24,12 +25,14 @@ class AppRepositoryProvider extends StatelessWidget {
         RepositoryProvider(create: (ctx) => LibrariesRepo()),
         RepositoryProvider(create: (ctx) => LayoutRepository(initialLayout: layouts.first)),
         RepositoryProvider(create: (ctx) => GroupByRepository(groupings.entries.first.value)),
+        RepositoryProvider(create: (ctx) => TabsRepo()),
         RepositoryProvider(
           lazy: false,
           create: (ctx) => CoordinatorRepository(
             groupingsRepo: ctx.read<LibrariesRepo>(),
             layoutRepo: ctx.read<LayoutRepository>(),
             groupingRepo: ctx.read<GroupByRepository>(),
+            tabsRepo: ctx.read<TabsRepo>(),
           ),
         ),
       ],
@@ -37,12 +40,13 @@ class AppRepositoryProvider extends StatelessWidget {
         providers: [
           BlocProvider(
             create: (context) => GroupingsCubit(
+              tabsRepo: context.read<TabsRepo>(),
               repo: context.read<LibrariesRepo>(),
             ),
           ),
           BlocProvider(
             create: (context) => TabSelectionCubit(
-              groupingsRepo: context.read<LibrariesRepo>()),
+              tabsRepo: context.read<TabsRepo>()),
           ),
           BlocProvider(
             create: (context) => LayoutCubit(

@@ -1,7 +1,8 @@
-import 'package:charachanger/repos/groupings_repo.dart';
+import 'package:charachanger/repos/libraries_repo.dart';
 import 'package:charachanger/repos/layout_repository.dart';
 import 'package:charachanger/model/layout.dart';
 import 'package:charachanger/repos/group_by_repository.dart';
+import 'package:charachanger/repos/tabs_repo.dart';
 
 import '../model/ordering.dart';
 import '../model/library.dart';
@@ -10,6 +11,7 @@ class CoordinatorRepository {
   final LibrariesRepo groupingsRepo;
   final LayoutRepository layoutRepo;
   final GroupByRepository groupingRepo;
+  final TabsRepo tabsRepo;
 
   Library? _selectedGroup;
   Layout? _currentLayout;
@@ -19,6 +21,7 @@ class CoordinatorRepository {
     required this.groupingsRepo,
     required this.layoutRepo,
     required this.groupingRepo,
+    required this.tabsRepo,
   }) {
     // Listen to selectedGroupStream and update _selectedGroup
     groupingsRepo.selectedLibraryStream.listen((selectedGroup) {
@@ -42,7 +45,7 @@ class CoordinatorRepository {
   void _createGroupings() {
     print("selectedGroup: $_selectedGroup, currentLayout: $_currentLayout, selectedOrdering: $_selectedOrdering");
     if (_selectedGroup != null && _currentLayout != null && _selectedOrdering != null) {
-      groupingsRepo.createGroupings(
+      tabsRepo.updateTabs(
         _selectedGroup!,
         _selectedOrdering!,
         _currentLayout!,
