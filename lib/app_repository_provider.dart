@@ -21,13 +21,13 @@ class AppRepositoryProvider extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
       providers: [
-        RepositoryProvider(create: (ctx) => GroupingsRepo()),
+        RepositoryProvider(create: (ctx) => LibrariesRepo()),
         RepositoryProvider(create: (ctx) => LayoutRepository(initialLayout: layouts.first)),
         RepositoryProvider(create: (ctx) => GroupByRepository(groupings.entries.first.value)),
         RepositoryProvider(
           lazy: false,
           create: (ctx) => CoordinatorRepository(
-            groupingsRepo: ctx.read<GroupingsRepo>(),
+            groupingsRepo: ctx.read<LibrariesRepo>(),
             layoutRepo: ctx.read<LayoutRepository>(),
             groupingRepo: ctx.read<GroupByRepository>(),
           ),
@@ -37,12 +37,12 @@ class AppRepositoryProvider extends StatelessWidget {
         providers: [
           BlocProvider(
             create: (context) => GroupingsCubit(
-              repo: context.read<GroupingsRepo>(),
+              repo: context.read<LibrariesRepo>(),
             ),
           ),
           BlocProvider(
             create: (context) => TabSelectionCubit(
-              groupingsRepo: context.read<GroupingsRepo>()),
+              groupingsRepo: context.read<LibrariesRepo>()),
           ),
           BlocProvider(
             create: (context) => LayoutCubit(

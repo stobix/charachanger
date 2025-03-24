@@ -10,10 +10,10 @@ import '../model/chord_spec.dart';
 part 'groupings_state.dart';
 
 class GroupingsCubit extends Cubit<GroupingsState> {
-  GroupingsCubit({required GroupingsRepo repo})
+  GroupingsCubit({required LibrariesRepo repo})
       : super(NoChords()) {
 
-    repo.currentGroupingStream.listen((currentTabs){
+    repo.tabsStream.listen((currentTabs){
         print("tabs: ${currentTabs.length}");
         emit(switch(state){
           NoChords n => n.toEmptyGrouping().copy(chordTabs: currentTabs),
@@ -21,7 +21,7 @@ class GroupingsCubit extends Cubit<GroupingsState> {
         });
     });
 
-    repo.selectedGroupStream.listen((library){
+    repo.selectedLibraryStream.listen((library){
       emit(switch(state){
         NoChords n => n.toEmptyGrouping().copy(currentLibrary: library),
         HasGrouping g => g.copy(currentLibrary: library),

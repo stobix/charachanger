@@ -36,7 +36,7 @@ class ChordLibrariesBar extends StatelessWidget {
                             ChordSpecBase() => true 
                             }),
                           onAcceptWithDetails: (details) {
-                            context.read<GroupingsRepo>().setLibraryFor(details.data, group);
+                            context.read<LibrariesRepo>().setLibraryFor(details.data, group);
                           },
                           builder: (context, candidate, rejected) => ActionChip.elevated(
                             label: 
@@ -50,12 +50,12 @@ class ChordLibrariesBar extends StatelessWidget {
                                 CharButton(
                                   layout: layout,
                                   c: c,
-                                  charToKey: (char) => context.read<GroupingsRepo>().selectLibrary(group),
-                                  keyToChar: (key) => context.read<GroupingsRepo>().selectLibrary(group),
+                                  charToKey: (char) => context.read<LibrariesRepo>().selectLibrary(group),
+                                  keyToChar: (key) => context.read<LibrariesRepo>().selectLibrary(group),
                                 ),
                             ]),
                             ),
-                            onPressed: () => context.read<GroupingsRepo>().selectLibrary(group),
+                            onPressed: () => context.read<LibrariesRepo>().selectLibrary(group),
                           ),
                         ),
                       ),
@@ -67,11 +67,11 @@ class ChordLibrariesBar extends StatelessWidget {
                               ChordSpecBase() => true
                             }),
                         onAcceptWithDetails: (details) {
-                          context.read<GroupingsRepo>().setLibraryFor(details.data, null);
+                          context.read<LibrariesRepo>().setLibraryFor(details.data, null);
                         },
                         builder: (context, candidate, rejected) => ActionChip.elevated(
                           label: Text("None"),
-                          onPressed: () => context.read<GroupingsRepo>().selectLibrary(null),
+                          onPressed: () => context.read<LibrariesRepo>().selectLibrary(null),
                         ),
                       )
                     ],

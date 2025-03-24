@@ -7,7 +7,7 @@ import '../model/ordering.dart';
 import '../model/library.dart';
 
 class CoordinatorRepository {
-  final GroupingsRepo groupingsRepo;
+  final LibrariesRepo groupingsRepo;
   final LayoutRepository layoutRepo;
   final GroupByRepository groupingRepo;
 
@@ -21,7 +21,7 @@ class CoordinatorRepository {
     required this.groupingRepo,
   }) {
     // Listen to selectedGroupStream and update _selectedGroup
-    groupingsRepo.selectedGroupStream.listen((selectedGroup) {
+    groupingsRepo.selectedLibraryStream.listen((selectedGroup) {
       _selectedGroup = selectedGroup;
       _createGroupings();
     });

@@ -19,10 +19,10 @@ class TabSelectionState {
 }
 
 class TabSelectionCubit extends Cubit<TabSelectionState> {
-  final GroupingsRepo groupingsRepo;
+  final LibrariesRepo groupingsRepo;
 
   TabSelectionCubit({required this.groupingsRepo}) : super(TabSelectionState(selectedIndex: 0)) {
-    groupingsRepo.currentGroupingStream.listen((groupingState) {
+    groupingsRepo.tabsStream.listen((groupingState) {
       selectTab(0);
     });
   }

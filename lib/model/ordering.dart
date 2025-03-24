@@ -4,15 +4,16 @@ import 'chord_spec.dart';
 import 'classification.dart';
 import 'layout.dart';
 import 'package:collection/collection.dart';
+import 'package:equatable/equatable.dart';
 
-//typedef ChordSpec = ({List<Classification> chord, List<Classification> output});
-//typedef ChordList = List<ChordSpec>;
-//typedef ChordTab = ({List<Classification> tab, ChordList spec});
-
-class GroupByOrdering {
+class GroupByOrdering with EquatableMixin {
+  final String name;
   final CharClassification Function(ChordSpec c, Layout layout) specClassification;
 
-  GroupByOrdering(this.specClassification);
+  GroupByOrdering(this.name, this.specClassification);
+
+  @override
+  List<Object?> get props => [name, specClassification];
 
   List<({CharClassification classification,List<ChordSpec> chords})> classifyLibrary(Library library, Layout layout) {
       var u = [...library.specs

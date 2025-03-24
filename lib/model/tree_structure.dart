@@ -103,6 +103,10 @@ class TreeNode<AddressType, NodeData, LeafData> {
     return null;
   }
 
+  TreeNode<AddressType, NodeData, LeafData>? getParentNode(AddressType childAddress) {
+    return _findParentOf(childAddress);
+  }
+
   List<TreeNode<AddressType, NodeData, LeafData>> get allNodes {
     List<TreeNode<AddressType, NodeData, LeafData>> allNodes = [];
     for (var node in nodes) {
@@ -162,5 +166,9 @@ class TreeStructure<AddressType, NodeData, LeafData> {
       }
     }
     return null;
+  }
+
+  TreeNode<AddressType, NodeData, LeafData>? getParentNode(AddressType address) {
+    return root.getParentNode(address);
   }
 }

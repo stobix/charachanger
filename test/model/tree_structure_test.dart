@@ -512,4 +512,40 @@ void main() {
       expect(child2.nodes.first.address, 'child1');
     });
   });
+  group('TreeStructure', () {
+    test('getParentNode should return the correct parent node', () {
+      // Create a tree structure
+      var root = TreeNode<String, String, String>(
+        address: 'root',
+        nodeData: 'Root Node',
+      );
+
+      var child1 = TreeNode<String, String, String>(
+        address: 'child1',
+        nodeData: 'Child 1',
+      );
+
+      var child2 = TreeNode<String, String, String>(
+        address: 'child2',
+        nodeData: 'Child 2',
+      );
+
+      var grandchild = TreeNode<String, String, String>(
+        address: 'grandchild',
+        nodeData: 'Grandchild',
+      );
+
+      root.addNode(child1);
+      root.addNode(child2);
+      child1.addNode(grandchild);
+
+      var tree = TreeStructure<String, String, String>(root: root);
+
+      // Test getParentNode
+      expect(tree.getParentNode('child1')?.address, 'root');
+      expect(tree.getParentNode('child2')?.address, 'root');
+      expect(tree.getParentNode('grandchild')?.address, 'child1');
+      expect(tree.getParentNode('root'), isNull);
+    });
+  });
 }

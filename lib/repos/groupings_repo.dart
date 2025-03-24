@@ -15,19 +15,19 @@ import '../data/backup_file.dart';
 import '../ui/model/chord_grouping.dart';
 import '../model/ordering.dart';
 
-class GroupingsRepo {
+class LibrariesRepo {
   BackupFile? openedFile;
 
-  BehaviorSubject<List<ChordTab>> _currentGroupingStream = BehaviorSubject();
-  late Stream<List<ChordTab>> currentGroupingStream = _currentGroupingStream.stream;
+  BehaviorSubject<List<ChordTab>> _tabsStream = BehaviorSubject();
+  late Stream<List<ChordTab>> tabsStream = _tabsStream.stream;
 
-  BehaviorSubject<Library> _selectedGroupStream = BehaviorSubject();
-  late Stream<Library> selectedGroupStream = _selectedGroupStream.stream;
+  BehaviorSubject<Library> _selectedLibraryStream = BehaviorSubject();
+  late Stream<Library> selectedLibraryStream = _selectedLibraryStream.stream;
   late Library _selectedGroup;
   Library get selectedGroup => _selectedGroup;
   set selectedGroup(Library group) {
     _selectedGroup = group;
-    _selectedGroupStream.add(group);
+    _selectedLibraryStream.add(group);
   }
 
   BehaviorSubject<List<ChordSpecLibrary>> _libraryNamesStream = BehaviorSubject();
@@ -111,12 +111,16 @@ class GroupingsRepo {
 /// Set the group of the given specs to the given group
   void setLibraryFor(List<ChordSpec> specs, ChordSpecLibrary? library) {
     var firstSpec = specs.firstOrNull;
-    var oldParent = libraryMap.getNode(firstSpec?.address ?? "root");
+    if (firstSpec == null) return;
+    var oldParent = libraryMap.getParentNode(firstSpec.address);
     specs.forEach((spec) {
-      libraryMap.move(spec.address, library?.address ?? "root");
+      var success = libraryMap.move(spec.address, library?.address ?? "root");
+      if (!success) {
+        print("Error: Failed to move spec with address ${spec.address} to ${library?.address ?? "root"}");
+      }
     });
     // Assume all specs are in the same library. Refresh the library after move.
-    if(oldParent != null) {
+    if (oldParent != null) {
       selectLibrary(oldParent.nodeData);
     }
   }
@@ -166,7 +170,7 @@ class GroupingsRepo {
     if (currentChars.isNotEmpty)
       acc.add(ChordGrouping(initials: currentChars, chordSpecs: currentSpecs));
 
-    _currentGroupingStream.add(
+    _tabsStream.add(
       [
         for (var group in acc)
           ChordTab(
@@ -177,12 +181,4 @@ class GroupingsRepo {
       ]
       );
   }
-
-}
-
-/// The current state of the groupings of the chords on the screen with the current layout and library
-class GroupingState {
-  final List<ChordGrouping> chordGroupings;
-
-  GroupingState({required this.chordGroupings});
 }

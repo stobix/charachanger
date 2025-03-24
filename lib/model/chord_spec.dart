@@ -55,10 +55,11 @@ class ChordSpecLibraryAndMemberFirstPass extends ChordSpecLibraryMemberFirstPass
 
 /// Specifies the output of a chord. 
 /// Subclasses of this class models the libary tree structure.
-sealed class ChordSpec {
+sealed class ChordSpec with EquatableMixin{
   List<CharClassification> _chord;
   List<CharClassification> output;
   String address;
+  get props => [address, chord, output];
 
   late List<CharClassification> chord = ChordHash.cleanChordStart(_chord);
 
