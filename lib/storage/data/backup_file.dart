@@ -5,6 +5,7 @@ import '../../model/tree_structure.dart';
 import '../../model/chord_spec.dart';
 import '../../utils/hashing.dart';
 import '../../model/classification.dart';
+import 'package:charachanger/storage/data/chord_spec_first_pass.dart';
 
 sealed class BackupFile {
   TreeStructure<String, ChordSpecLibrary, ChordSpec>? get chordsTree;
@@ -164,7 +165,7 @@ TreeStructure<String,ChordSpecLibrary, ChordSpec> chordsFromList(List chords) {
   // Every ChordSpec now has the correct type, but all LibraryMembers lack their parentName
   var firstPass = [
     for(var l in x)
-      ChordSpec.firstPass(
+      ChordSpecFirstPass.firstPass(
         chord: [
           for(var chordChar in l[0])
             CharClassification.parse(chordChar)
