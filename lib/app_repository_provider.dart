@@ -3,6 +3,7 @@ import 'package:charachanger/cubits/tab_cubit.dart';
 import 'package:charachanger/model/groupings.dart';
 import 'package:charachanger/model/layout.dart';
 import 'package:charachanger/repos/libraries_repo.dart';
+import 'package:charachanger/repos/native_interop_repo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:charachanger/repos/layout_repository.dart';
@@ -23,7 +24,8 @@ class AppRepositoryProvider extends StatelessWidget {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider(create: (ctx) => LibrariesRepo()),
-        RepositoryProvider(create: (ctx) => LayoutRepository(initialLayout: layouts.first)),
+        RepositoryProvider(create: (ctx) => NativeInteropRepo()..pollForLayoutChange()),
+        RepositoryProvider(create: (ctx) => LayoutRepository(initialLayout: layouts.first, interopRepo: ctx.read<NativeInteropRepo>())),
         RepositoryProvider(create: (ctx) => GroupByRepository(groupings.entries.first.value)),
         RepositoryProvider(create: (ctx) => TabsRepo()),
         RepositoryProvider(

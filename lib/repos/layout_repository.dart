@@ -1,4 +1,5 @@
 import 'package:charachanger/model/layout.dart';
+import 'package:charachanger/repos/native_interop_repo.dart';
 import 'package:rxdart/rxdart.dart';
 
 class LayoutRepository {
@@ -13,9 +14,13 @@ class LayoutRepository {
     _currentLayoutStream.add(layout);
   }
 
-  LayoutRepository({required Layout initialLayout}) {
+  LayoutRepository({required Layout initialLayout, required NativeInteropRepo interopRepo}) {
     _currentLayout = initialLayout;
     _currentLayoutStream.add(initialLayout);
+    interopRepo.layoutChangeStream.listen((layoutChange) {
+      print("Got change $layoutChange");
+    }
+    );
   }
 
   void updateLayout(Layout layout) {
